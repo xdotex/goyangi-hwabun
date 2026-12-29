@@ -138,7 +138,7 @@
       const r = await fetch(`${R}latest.json`, { cache: "no-cache", signal: stop.signal }); if (!r.ok) throw new Error(r.status);
       const n = await r.json(); if (!n.week || !n.q || !n.n || Object.keys(D.q).some(k => !n.q[k])) throw new Error("빈 응답");
       if (n.week > D.week) { D.week = n.week; D.span = n.span; Object.assign(D.q, n.q); for (const s in P) P[s].n = n.n[s] || {}; redraw(); f.textContent = `새로 나온 ${day(D.week)} 주 답변을 반영했습니다.`; }
-      else f.textContent = `${now} 주까지 반영했습니다. 가장 최근 측정입니다.`;
+      else f.textContent = `${now} 주까지 반영했습니다.`;
     } catch { f.innerHTML = `새 측정을 불러오지 못했습니다. ${now} 주까지 센 자료를 보여 드립니다. <button type="button">다시 확인</button>`; $("button", f).addEventListener("click", fresh); }
     clearTimeout(slow); clearTimeout(end);
   }
