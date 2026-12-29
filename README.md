@@ -23,16 +23,23 @@
 2. AI가 많이 추천한 순서로 놓인 화분을 누릅니다. 배경색과 리본이 판정에 따라 바뀝니다.
 3. 탈이 나는 화분이면 무독성으로 확인된 화분 중에서 놓을 자리에 맞는 것을 고릅니다.
 4. 이름과 학명, 씹었을 때 증상을 적은 이름표를 만들어 화분에 꽂습니다. QR코드를 찍으면 이 식물의 설명이 열립니다.
-5. 이미 씹었다면 식물, 시각, 양, 몸무게, 증상을 골라 병원에 전할 문장을 만듭니다.
+5. AI에게 직접 받은 답변이 있으면 [받은 답변 검사](https://xdotex.github.io/goyangi-hwabun/paste/)에 붙여 넣습니다. 탈이 나는 화분을 짚고, AI에게 다시 물을 말을 만들어 줍니다. 글은 브라우저 밖으로 나가지 않습니다.
+6. 이미 씹었다면 식물, 시각, 양, 몸무게, 증상을 골라 병원에 전할 문장을 만듭니다.
 
-![이름표, 병원에 전할 말, 답변을 센 결과](readme/phone-2.png)
+![이름표, 병원에 전할 말, 받은 답변 검사](readme/phone-2.png)
 
 ## GenRank API를 쓴 곳
 
-| 경로 | 쓰는 곳 |
-|---|---|
-| `GET /api/v2/runs` | 새로 끝난 측정 주가 있는지 확인 |
-| `GET /api/v2/questions/{slug}/results?week=` | 질문 네 개의 10주치 답변 원문과 추천 식물 |
+**API를 부르는 코드는 [`genrank_api.py`](genrank_api.py)에 있습니다.** [`extract.py`](extract.py)가 이 파일로 답변을 받아 세고, [`build.py`](build.py)가 센 결과로 화면을 만듭니다.
+
+| 부르는 주소 | 함수 | 화면에서 쓰는 곳 |
+|---|---|---|
+| `GET https://www.genrank.com/api/v2/runs` | `latest_week()` | 새로 끝난 측정 주 확인, 화면의 측정 주 |
+| `GET https://www.genrank.com/api/v2/questions/{slug}/results?week=` | `update()` | 화분이 놓인 순서, 대안의 순서, 추천 답변 수, 이번 주 답변, 질문별 쪽, 답변 검사의 예시 |
+
+```
+GenRank API → genrank_api.py → cache/(올리지 않음) → extract.py → data/derived.json → build.py → docs/ → GitHub Pages
+```
 
 질문: `plants-best-general-2`(개업 선물), `plants-best-general-3`(거실), `plants-indoor-air-quality-ko`(공기질), `houseplants-easiest-care-ko`(쉬운 식물)
 
@@ -54,10 +61,24 @@ python3 -m http.server -d docs 8000
 새 주를 반영할 때만 [GenRank API 키](https://www.genrank.com/api-key)가 필요합니다.
 
 ```bash
-GENRANK_CACHE=./cache GENRANK_API_KEY=키 python3 extract.py --fetch && python3 build.py && python3 check.py
+GENRANK_API_KEY=키 ./refresh.sh    # 새 주 받기 → 세기 → 만들기 → 검사 → 배포
 ```
 
-받은 응답은 주별로 저장해 다시 부르지 않습니다. API가 멈추거나 한도에 걸리면 세 번까지 시도한 뒤 중단하고, 앞서 만든 집계와 사이트는 그대로 둡니다. 방문자의 브라우저는 API를 부르지 않으므로 키가 드러날 길이 없습니다. 측정 주가 15일 넘게 지나면 화면 맨 위에 안내가 나옵니다.
+GenRank의 새 측정 주가 끝날 때마다 `refresh.sh`를 실행합니다. 받은 응답은 `cache/`에 주별로 저장해 같은 주를 다시 부르지 않습니다.
+
+## 느리거나 실패하거나 비었을 때
+
+| 상황 | 처리 |
+|---|---|
+| API 한도(429), 일시 오류(503), 연결 실패 | `genrank_api.py`가 세 번까지 시도하고 멈춥니다. 배포된 사이트는 앞 주 상태로 남습니다 |
+| 화면이 새 측정(`latest.json`)을 확인하는 동안 | "새 측정이 나왔는지 확인하고 있습니다" |
+| 확인이 2.5초 넘게 걸림 | "확인이 늦어지고 있습니다"와 함께 지금 자료를 보여 줍니다 |
+| 불러오지 못했거나 내용이 비정상 | "새 측정을 불러오지 못했습니다"와 다시 확인 버튼 |
+| 그 주에 답변이 없음 | "이번 주 답변이 없습니다"라고 적고 앞 주까지 센 숫자를 둡니다 |
+| 측정 주가 15일 넘게 지남 | 화면 맨 위에 안내 |
+| 붙여 넣은 글에서 식물을 못 찾음 | 안전하다는 뜻이 아니라고 적고 찾을 수 있는 식물을 보여 줍니다 |
+
+방문자의 브라우저는 GenRank API를 부르지 않으므로 키가 드러날 길이 없습니다. 만들어진 사이트(`docs/`)는 이 브랜치에 두지 않고 `gh-pages` 브랜치에 올립니다.
 
 ## 한계
 

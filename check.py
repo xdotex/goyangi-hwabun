@@ -1,10 +1,10 @@
 """공개 전에 돌리는 검사. 하나라도 어긋나면 실패로 끝난다. 실행: python3 check.py"""
-import html, json, pathlib, re, sys, urllib.parse
+import html, json, os, pathlib, re, sys, urllib.parse
 H = pathlib.Path(__file__).parent; DOC = H / "docs"; bad = []; D = json.loads((H / "data/derived.json").read_text())
 sys.path.insert(0, str(H / "data")); from plants import PLANTS
 def need(ok, msg): None if ok else bad.append(msg)
 # 1. 키와 API 원본이 섞이지 않았는지
-key = pathlib.Path.home() / "gongmo/private/genrank_key.txt"; key = key.read_text().strip() if key.exists() else None
+key = os.environ.get("GENRANK_API_KEY")
 for f in H.rglob("*"):
     if not f.is_file() or {".git", "cache"} & set(f.parts) or "__pycache__" in f.parts: continue
     b = f.read_bytes()
@@ -28,5 +28,7 @@ for q in D["questions"]:
     need(q["n"] == len(q["cells"]) and q["pet"] == sum(c[2] for c in q["cells"]) and q["warned"] <= q["toxic"] <= q["n"], f"합계 {q['slug']}")
     for s, p in D["plants"].items():
         c = p["q"].get(q["key"]); need(not c or (sum(c["weeks"]) == c["n"] <= q["n"]), f"주별 합계 {s}")
+L = json.loads((DOC / "latest.json").read_text()); need(L["week"] == D["week"] and "GenRank.com" in L["source"], "latest.json")
+for q in D["questions"]: need(len(q["recent"]) == q["latest_n"] and L["q"][q["key"]]["recent"] == q["recent"], f"최근 주 답변 {q['slug']}"); need((DOC / "q" / q["key"] / "index.html").exists(), f"질문 쪽 {q['key']}")
 for p in PLANTS: need((p["v"] == "unknown") == (not p["url"]), f"판정과 근거 {p['slug']}"); need(p["v"] == "toxic" or not p["signs"], f"증상 {p['slug']}"); need((p["v"] == "mixed") == bool(p["url2"]), f"두 번째 원문 {p['slug']}")
 print("쪽", len(titles), "| 식물", len(PLANTS), "| 문제", len(bad)); print("\n".join(bad[:40])); sys.exit(bool(bad))

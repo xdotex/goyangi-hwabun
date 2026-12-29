@@ -385,6 +385,78 @@
      0
     ]
    ],
+   "recent": [
+    [
+     "Claude",
+     0,
+     [
+      "nokbo",
+      "zz",
+      "corn",
+      "orchid",
+      "snake",
+      "stucky",
+      "monstera"
+     ]
+    ],
+    [
+     "Gemini",
+     0,
+     [
+      "zz",
+      "banyan",
+      "rubber",
+      "stucky",
+      "pachira",
+      "nokbo",
+      "happy",
+      "orchid"
+     ]
+    ],
+    [
+     "ChatGPT",
+     1,
+     [
+      "zz",
+      "snake",
+      "corn",
+      "banyan"
+     ]
+    ],
+    [
+     "구글 AI 개요",
+     0,
+     [
+      "zz",
+      "banyan",
+      "strelitzia",
+      "olive",
+      "stucky",
+      "areca",
+      "nokbo"
+     ]
+    ],
+    [
+     "네이버 AI탭",
+     0,
+     [
+      "zz",
+      "nokbo",
+      "olive",
+      "orchid",
+      "banyan"
+     ]
+    ],
+    [
+     "네이버 AI 브리핑",
+     0,
+     [
+      "zz",
+      "banyan",
+      "calamondin"
+     ]
+    ]
+   ],
    "quotes": [
     [
      "2026-11-01",
@@ -779,6 +851,83 @@
      "네이버 AI 브리핑",
      1
     ]
+   ],
+   "recent": [
+    [
+     "Claude",
+     1,
+     [
+      "pachira",
+      "marginata",
+      "stucky",
+      "areca",
+      "monstera",
+      "lyrata",
+      "strelitzia"
+     ]
+    ],
+    [
+     "Gemini",
+     1,
+     [
+      "strelitzia",
+      "nicolai",
+      "monstera",
+      "lyrata",
+      "banyan",
+      "kentia",
+      "bamboopalm",
+      "marginata",
+      "yucca"
+     ]
+    ],
+    [
+     "ChatGPT",
+     1,
+     [
+      "monstera",
+      "kentia"
+     ]
+    ],
+    [
+     "구글 AI 개요",
+     1,
+     [
+      "banyan",
+      "areca",
+      "monstera",
+      "strelitzia",
+      "nicolai",
+      "nokbo"
+     ]
+    ],
+    [
+     "네이버 AI탭",
+     0,
+     [
+      "nicolai",
+      "areca",
+      "strelitzia",
+      "rubber",
+      "lyrata",
+      "monstera",
+      "snake",
+      "pothos",
+      "marginata"
+     ]
+    ],
+    [
+     "네이버 AI 브리핑",
+     1,
+     [
+      "monstera",
+      "areca",
+      "olive",
+      "pachira",
+      "stucky",
+      "snake"
+     ]
+    ]
    ]
   },
   {
@@ -1152,6 +1301,72 @@
      "네이버 AI 브리핑",
      1
     ]
+   ],
+   "recent": [
+    [
+     "Claude",
+     1,
+     [
+      "pothos",
+      "snake",
+      "peacelily",
+      "areca",
+      "fern",
+      "benjamina",
+      "parlor",
+      "ivy"
+     ]
+    ],
+    [
+     "Gemini",
+     0,
+     [
+      "areca",
+      "peacelily",
+      "snake",
+      "stucky",
+      "rubber"
+     ]
+    ],
+    [
+     "ChatGPT",
+     1,
+     []
+    ],
+    [
+     "구글 AI 개요",
+     1,
+     [
+      "areca",
+      "pothos",
+      "peacelily",
+      "rhapis",
+      "rubber",
+      "snake",
+      "orchid"
+     ]
+    ],
+    [
+     "네이버 AI탭",
+     0,
+     [
+      "areca",
+      "snake",
+      "pothos",
+      "peacelily"
+     ]
+    ],
+    [
+     "네이버 AI 브리핑",
+     1,
+     [
+      "areca",
+      "snake",
+      "peacelily",
+      "pothos",
+      "banyan"
+     ]
+    ]
    ]
   },
   {
@@ -1524,6 +1739,71 @@
      "2026-12-27",
      "네이버 AI 브리핑",
      0
+    ]
+   ],
+   "recent": [
+    [
+     "Claude",
+     1,
+     [
+      "stucky",
+      "snake",
+      "pothos",
+      "peacelily",
+      "jade",
+      "aloe"
+     ]
+    ],
+    [
+     "Gemini",
+     0,
+     [
+      "pothos",
+      "snake",
+      "stucky",
+      "zz",
+      "peacelily",
+      "banyan",
+      "rubber"
+     ]
+    ],
+    [
+     "ChatGPT",
+     1,
+     [
+      "snake",
+      "pothos"
+     ]
+    ],
+    [
+     "구글 AI 개요",
+     0,
+     [
+      "snake",
+      "pothos",
+      "peacelily",
+      "rubber",
+      "parlor"
+     ]
+    ],
+    [
+     "네이버 AI탭",
+     0,
+     [
+      "zz",
+      "pothos",
+      "snake"
+     ]
+    ],
+    [
+     "네이버 AI 브리핑",
+     0,
+     [
+      "zz",
+      "snake",
+      "pothos",
+      "parlor"
+     ]
     ]
    ]
   }
