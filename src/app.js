@@ -35,7 +35,7 @@
   }
 
   const hurt = (p, who) => p.signs ? `${j(who, "이", "가")} 씹으면 나타날 수 있는 증상: ${p.signs}.${who !== "개" && p.cat ? ` ${p.cat}.` : ""}` : `${j(p.src, "이", "가")} 고양이와 개에게 문제가 되는 식물로 분류했습니다. 구체적인 증상은 적혀 있지 않습니다.`;
-  const link = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`, proof = p => !p.url ? "독성 근거: 찾지 못함" : p.v === "mixed" ? `무독성이라는 원문: ${link(p.url, `${p.src}의 ${p.page} 쪽`)}<br>문제가 된다는 원문: ${link(p.url2, p.src2)}` : `${p.v === "ok" ? "무독성" : "독성"} 근거: ${link(p.url, `${p.src}의 ${p.page} 쪽`)}`;
+  const link = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`, proof = p => !p.url ? "독성 근거: 찾지 못함" : p.v === "mixed" ? `무독성이라는 원문: ${link(p.url, `${p.src}의 ${p.page} 페이지`)}<br>문제가 된다는 원문: ${link(p.url2, p.src2)}` : `${p.v === "ok" ? "무독성" : "독성"} 근거: ${link(p.url, `${p.src}의 ${p.page} 페이지`)}`;
   const stage = $("#stage"); let redraw = () => {}; const day = w => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`;
   if (stage && P) { main(); fresh(); } if ($("#tag")) tag(); if ($("#out")) chewed(); if ($("#txt")) paste();
 
@@ -61,7 +61,7 @@
       const p = P[st.pot], q = D.q[st.for], [h, t] = verdict();
       stage.dataset.v = p.v; $("#h1").textContent = `${gift() ? "선물할 화분, 그\u00a0집" : "집에 둘 화분,"} ${st.pet === "dog" ? "개가" : st.pet === "both" ? "고양이와 개가" : "고양이가"} 씹어도 될까요?`;
       $("#vh").textContent = h; $("#vt").textContent = t;
-      $("#vs").innerHTML = proof(p) + `<br>“${esc(q.text)}”에 대한 AI 답변 ${q.n}개 중 ${count(st.pot)}개가 추천(${D.span}). ${p.g ? link(p.g, "GenRank에서 보기") : ""} <a href="${R}plant/${st.pot}/">${esc(p.ko)} 자세히</a>`;
+      $("#vs").innerHTML = proof(p) + `<br>“${esc(q.text)}”에 대한 AI 답변 ${q.n}개 중 ${count(st.pot)}개가 추천(${D.span}). ${p.g ? `<br>${link(p.g, `GenRank의 ${p.ko} 페이지`)}` : "<br>"} <a class="gap" href="${R}plant/${st.pot}/">${esc(p.ko)} 자세히</a>`;
       $(".pick legend").textContent = gift() ? "받는 곳에 누가 있나요" : "집에 누가 있나요"; $("#askbox").hidden = !(st.pet === "unsure" && p.v !== "ok" && gift());
       $("#b1").textContent = p.v === "ok" ? "다른 무독성 화분 보기" : verb("대신 보낼 화분 보기", "대신 들일 화분 보기"); $("#b2").href = `${R}tag/?pot=${st.pot}`;
       const pose = { toxic: ["reach", "sniff"], ok: ["sit", "sit"], unknown: ["walk", "walk"], mixed: ["walk", "walk"] }[p.v];
@@ -127,7 +127,7 @@
   function week(k) {
     const q = D.q[k], bad = q.recent.filter(r => r[2].some(s => has(P, s) && P[s].v === "toxic")).length;
     $("#wkh").textContent = q.recent.length ? `${day(D.week)} 주에는 답변 ${q.recent.length}개 중 ${bad}개가 독성 식물을 추천했습니다` : `${day(D.week)} 주에는 받은 답변이 없습니다`;
-    $("#wkq").innerHTML = `“${esc(q.text)}”에 대한 답변입니다. 매주 새 측정이 나오면 바뀝니다. ${link(`https://www.genrank.com/ko-kr/q/${q.slug}`, "GenRank에서 원문 보기")}`;
+    $("#wkq").innerHTML = `“${esc(q.text)}”에 대한 답변입니다. 매주 새 측정이 나오면 바뀝니다. ${link(`https://www.genrank.com/ko-kr/q/${q.slug}`, `GenRank의 “${q.text}” 페이지`)}`;
     $("#wkl").innerHTML = q.recent.length ? q.recent.map(([m, pet, ps]) => `<li><span class="small">${esc(m)}${pet ? ", 고양이나 개를 언급함" : ""}</span><p>${ps.filter(s => has(P, s)).map(s => `<a data-v="${P[s].v}" href="${R}plant/${s}/">${esc(P[s].ko)}</a>`).join(" ") || "이 사이트가 판정한 식물은 나오지 않았습니다."}</p></li>`).join("") : "<li>이 질문에는 이번 주 답변이 없습니다. 앞 주까지 센 숫자는 위에 그대로 있습니다.</li>";
   }
   // 새 측정 주가 배포됐는지 확인한다. 늦거나 실패하면 알리고, 화면에 있던 자료를 계속 쓴다
