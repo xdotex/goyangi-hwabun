@@ -2,7 +2,8 @@
 
 선물할 화분을 고르기 직전에, 받는 집 고양이나 개가 씹어도 되는지 확인하는 웹입니다.
 
-https://xdotex.github.io/goyangi-hwabun/
+웹: https://xdotex.github.io/goyangi-hwabun/  
+시연 영상(72초): https://youtu.be/3BvdRb97J5c
 
 ![첫 화면과 판정 화면](readme/phone-1.png)
 
@@ -67,6 +68,6 @@ GENRANK_CACHE=./cache GENRANK_API_KEY=키 python3 extract.py --fetch && python3 
 
 ## 쓴 도구
 
-Python 정적 생성(Pillow, segno, fontTools), 자바스크립트(외부 라이브러리 없음), GitHub Pages. 기획, 자료 확인, 코드는 Claude Code와 함께 했고 식물과 동물 그림은 Gemini로 그렸습니다. 글꼴은 송명과 고딕 A1(SIL OFL)입니다.
+Python 정적 생성(Pillow, segno, fontTools), 자바스크립트(외부 라이브러리 없음), GitHub Pages. 기획, 자료 확인, 코드는 Claude Code와 함께 했고 식물과 동물 그림은 Gemini로 그렸습니다. 시연 영상의 목소리는 ElevenLabs입니다. 글꼴은 송명과 고딕 A1(SIL OFL)입니다.
 
 출처: GenRank.com
