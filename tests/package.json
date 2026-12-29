@@ -1,0 +1,1 @@
+{ "name": "goyangi-hwabun-tests", "private": true, "description": "화면 검사. npm install 뒤 node ui.js", "scripts": { "test": "node ui.js" }, "dependencies": { "puppeteer-core": "^26.3.0" } }

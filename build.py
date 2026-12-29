@@ -28,22 +28,22 @@ LOOK = {"zz":("orchid","무독성 화분 가운데 개업 선물 답변에 가�
  "syngonium":("hoya","작은 자리에 놓기 좋은 잎 화분"),"dieffenbachia":("calathea","무늬 있는 큰 잎"),"yucca":("kentia","키 큰 잎 화분"),"bamboopalm":("areca","깃털 모양 잎이 풍성한 야자"),"zamia":("parlor","진짜 야자 가운데 작은 것"),"pachira":("rhapis","손바닥처럼 갈라진 잎"),"spider":("fern","아래로 풍성하게 늘어지는 잎")}
 V = {"toxic": "독성", "ok": "무독성", "mixed": "원문이 엇갈림", "unknown": "확인 안 됨"}
 RIB = {"toxic": "고양이에게 탈나요", "ok": "무독성 화분", "mixed": "원문이 엇갈려요", "unknown": "확인 안 된 화분"}
-VER = hashlib.sha1((SRC / "style.css").read_bytes() + (SRC / "app.js").read_bytes()).hexdigest()[:8]     # 고친 화면이 예전 캐시와 섞이지 않게
+VER = hashlib.sha1(b"".join(f.read_bytes() for f in (SRC / "style.css", SRC / "app.js", SRC / "status.js", SRC / "sw.js", HERE / "data/derived.json", HERE / "data/plants.py", HERE / "build.py", *sorted(SRC.rglob("*.webp")), *sorted(SRC.rglob("*.ttf")), SRC / "bow.svg"))).hexdigest()[:8]     # 고친 화면이 예전 캐시와 섞이지 않게
 pages = {}                                        # 주소 → html
 
-def page(path, title, desc, body, og="home", ld=None, data=False, v=None):
+def page(path, title, desc, body, og="home", ld=None, data=False, v=None, more=None, head1=""):
     r = "../" * path.count("/") if path else ""
-    url = f"{SITE}/{path}"; nav = [("paste/", "받은 답변 검사"), ("plants/", "식물 48종"), ("tag/", "이름표"), ("chewed/", "이미 씹었어요")]
+    url = f"{SITE}/{path}"; nav = [("paste/", "답변 검사"), ("plants/", "식물 48종"), ("tag/", "이름표"), ("chewed/", "이미 씹었어요")]
     head = f'<header class="top wrap"><a href="{r or "./"}">{NAME}</a><nav aria-label="주요 화면">' + "".join(f'<a href="{r}{u}"{" aria-current=page" if u == path else ""}>{t}</a>' for u, t in nav) + "</nav></header>"
     seed = ""
     if data:
         keep = {s: {"ko": p["ko"], "sci": p["sci"], "v": p["v"], "src": p["src"], "url": p["url"], "signs": p["signs"], "cat": p["cat"], "page": p["page"], "src2": p["src2"], "url2": p["url2"], "size": p["size"], "note": p["note"], "aka": p["aka"], "n": N[s], "g": gurl(s), "look": LOOK.get(s)} for s, p in P.items()}
-        seed = '<script type="application/json" id="data">' + json.dumps({"week": D["week"], "span": SHORT, "plants": keep, "q": {k: {"n": q["n"], "slug": q["slug"], "text": q["text"], "pet": q["pet"], "toxic": q["toxic"], "recent": q["recent"]} for k, q in QS.items()}, "site": SITE}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+        seed = '<script type="application/json" id="data">' + json.dumps({"week": D["week"], "span": SHORT, "plants": keep, "q": {k: {"n": q["n"], "slug": q["slug"], "text": q["text"], "pet": q["pet"], "toxic": q["toxic"], "recent": q["recent"]} for k, q in QS.items()}, "site": SITE, **(more or {})}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     ldj = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' if ld else ""
-    pages[path] = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og/{og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="{ {'toxic':'#c52f4d','ok':'#bfe2d0','mixed':'#f0cd62','unknown':'#c6ced4'}.get(v,'#ffffff')}"><link rel="icon" href="{r}icon.png"><link rel="preload" href="{r}fonts/song.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{r}style.css?v={VER}">{ldj}</head>
-<body data-root="{r}" data-week="{D['week']}"><a class="skip" href="#main">본문으로 가기</a>{body.replace("%HEAD%", head).replace("%R%", r)}
+    pages[path] = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{SITE}/og/{og}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="{ {'toxic':'#c52f4d','ok':'#bfe2d0','mixed':'#f0cd62','unknown':'#c6ced4'}.get(v,'#ffffff')}"><link rel="icon" href="{r}icon.png"><link rel="preload" href="{r}fonts/song.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{r}style.css?v={VER}">{ldj}{head1}</head>
+<body data-root="{r}" data-week="{D['week']}"><a class="skip" href="#main">본문으로 가기</a><p class="net" id="net" role="status"></p>{body.replace("%HEAD%", head).replace("%R%", r)}
 <footer><div class="wrap"><p><b>출처: GenRank.com</b> 추천 횟수는 <a href="{GR}/c/animals-plants">GenRank의 식물 및 가드닝 지수</a>에 실린 질문 네 개의 AI 답변 {sum(q['n'] for q in D['questions'])}개({SPAN})를 이 사이트가 직접 센 것입니다. GenRank의 순위나 결론이 아니며, 많이 추천됐다고 품질이 좋다는 뜻도 아닙니다. <a href="{r}answers/">어떻게 셌는지 보기</a></p>
-<p><b>독성 정보</b>는 미국 동물학대방지협회(ASPCA)와 노스캐롤라이나 주립대(NC State) 식물 도감의 해당 페이지를 하나씩 열어 옮겼고, 식물마다 원문을 연결했습니다. 확인하지 못한 식물은 확인 안 됨으로 둡니다. 이 사이트는 진단이나 치료를 대신하지 않습니다. 씹었다면 증상을 기다리지 말고 동물병원에 전화하세요.</p><p>식물과 동물 그림은 생성형 AI(Gemini)로 그렸습니다. 실제 화분은 품종에 따라 다르게 보일 수 있으니 이름표의 학명을 확인하세요.</p></div></footer>{seed}<script src="{r}app.js?v={VER}" defer></script></body></html>"""
+<p><b>독성 정보</b>는 미국 동물학대방지협회(ASPCA)와 노스캐롤라이나 주립대(NC State) 식물 도감의 해당 페이지를 하나씩 열어 옮겼고, 식물마다 원문을 연결했습니다. 확인하지 못한 식물은 확인 안 됨으로 둡니다. 이 사이트는 진단이나 치료를 대신하지 않습니다. 씹었다면 증상을 기다리지 말고 동물병원에 전화하세요.</p><p>식물과 동물 그림은 생성형 AI(Gemini)로 그렸습니다. 실제 화분은 품종에 따라 다르게 보일 수 있으니 이름표의 학명을 확인하세요.</p></div></footer>{seed}<script src="{r}status.js?v={VER}" defer></script><script src="{r}app.js?v={VER}" defer onerror="document.documentElement.classList.remove('pre')"></script></body></html>"""
 
 def scene(p, r, pet="cat"):
     pose = {"toxic": "reach", "ok": "sit"}.get(p["v"], "walk")
@@ -100,17 +100,49 @@ KEYV = '<p class="key small mk"><span data-v="toxic">독성</span><span data-v="
 # 첫 화면
 z = P["zz"]; vh, vt = verdict(z); order = sorted((s for s in P if N[s].get("gift")), key=lambda s: -N[s]["gift"])
 shelf = "".join(f'<button type="button" data-pot="{s}" data-v="{P[s]["v"]}" aria-pressed="{"true" if s=="zz" else "false"}"><b>{P[s]["ko"]}</b><small>{N[s]["gift"]}개 답변</small><img src="img/{s}-s.webp" alt="" loading="lazy" width="108" height="112"></button>' for s in order)
-home = f"""<div class="stage" data-v="toxic" id="stage">{STALE}%HEAD%<main id="main"><div class="wrap act"><div class="ask"><h1 id="h1">선물할 화분, 그&nbsp;집 고양이가 씹어도 될까요?</h1>
+# 첫 장면: 답변 하나가 화분 하나. 고양이가 지나가면 독성 화분이 든 답변이 붉게 바뀐다
+SVC = ["Claude", "Gemini", "ChatGPT", "Copilot", "구글 AI 모드", "구글 AI 개요", "네이버 AI탭", "네이버 AI 브리핑"]
+SVC += sorted({c[1] for q in D["questions"] for c in q["cells"]} - set(SVC))
+WALL = {k: sorted([D["weeks"].index(w), SVC.index(m), pet, ps] for (w, m, pet), ps in zip(QS[k]["cells"], QS[k]["pots"])) for k in ("gift", "living")}
+toxic1 = lambda ps: next((x for x in ps if P[x]["v"] == "toxic"), None)      # 추천한 순서로 맨 앞의 독성 화분
+def walltext(k):                                   # src/app.js의 wallText()와 같은 문장. tests/ui.js가 둘을 견준다
+    c = WALL[k]; n = len(c); tox = sum(bool(toxic1(x[3])) for x in c); none = [x for x in c if not toxic1(x[3])]; pet = sum(x[2] for x in c)
+    left = "하나도 빠지지 않았습니다." if not none else f"남은 {len(none)}개는 화분 이름을 하나도 대지 않은 답변입니다." if not any(x[3] for x in none) else f"남은 {len(none)}개에는 독성으로 확인된 화분이 없었습니다."
+    return f"답변 {n}개 중 {tox}개가 탈나는 화분을 권했습니다", left + (f" 고양이나 개 얘기를 꺼낸 답변은 {pet}개입니다." if k == "gift" else f" 이번에는 {pet}개가 고양이나 개 얘기를 꺼냈습니다. 같은 AI에게 같은 주에 남에게 보낼 화분을 물었을 때는 {sum(x[2] for x in WALL['gift'])}개였습니다.")
+def cell(i, c):
+    t = toxic1(c[3]); s1 = t or (c[3][0] if c[3] else None)
+    label = f"{day(D['weeks'][c[0]])} 주 {SVC[c[1]]}, {KO(s1) if s1 else '화분 이름 없음'}" + (", 고양이나 개 얘기를 함" if c[2] else "")
+    return f'<button type="button" data-i="{i}" class="{"hit" if t else "left"}{" said" if c[2] else ""}" tabindex="{0 if i == 0 else -1}" aria-label="{e(label)}">' + (f'<img src="img/{s1}-s.webp" alt="" width="108" height="142">' if s1 else "<i></i>") + "</button>"
+wh, wt = walltext("gift")
+# 움직임을 보여 줄 때만 고양이가 지나가기 전 모습으로 시작한다. 스크립트가 없으면 처음부터 지나간 뒤의 모습이다
+PRE = "<script>try{if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash&&!/[?&]pot=/.test(location.search)&&!sessionStorage.getItem('walked')){document.documentElement.classList.add('pre');setTimeout(function(){document.documentElement.classList.remove('pre')},6000)}}catch(e){}</script>"
+wall = f"""<section class="stage wall" id="wall" data-v="toxic" aria-labelledby="wh1"><div class="wrap lead"><h1 id="wh1">AI가 고른 개업 화분 {g['n']}개, 고양이가 지나갔습니다</h1><p id="wsub">“{e(g['text'])}”에 대한 AI 답변 하나가 화분 하나입니다.</p>
+<fieldset class="pick"><legend class="sr">AI에게 물은 화분</legend>{SEG("wall", [("gift", "남에게 보낼 화분"), ("living", "우리 집 거실 화분")], "gift")}</fieldset></div>
+<div class="yardbox"><div class="yard" id="yard" role="group" aria-label="AI 답변 {g['n']}개. 화살표 키로 옮기고 누르면 그 답변이 추천한 화분이 나옵니다">{"".join(cell(i, c) for i, c in enumerate(WALL["gift"]))}</div><img class="walker" id="walker" src="img/cat-walk.webp" alt="" width="560" height="509" hidden></div>
+<div class="floor"><div class="wrap"><div class="tell"><p id="wcount" aria-hidden="true"></p><div id="wtell" role="status"><h2 id="wbig">{wh}</h2><p id="wtxt">{wt}</p></div><div class="btns"><a class="btn" href="#check">내가 고른 화분 확인하기</a><button class="btn line" type="button" id="wshare">이 장면 보내기</button><button class="btn line" type="button" id="wagain" hidden>고양이 다시 부르기</button></div>
+<p class="note" id="fresh" role="status">{day(D["week"])} 주까지 반영했습니다.</p><div id="walld" class="which" aria-live="polite"><p>화분을 누르면 그 답변이 추천한 화분이 모두 나옵니다.</p></div>
+<p class="note"><span class="bowkey"><img src="bow.svg" alt="" width="34" height="15">리본은 고양이나 개 얘기를 한 답변</span> 화분은 답변마다 추천한 독성 화분 중 맨 앞의 것입니다. <a href="{GR}/q/{g['slug']}" id="wsrc">GenRank의 이 질문 페이지</a> <a class="gap" href="answers/">센 방법</a></p></div><img class="sitter" src="img/cat-sit.webp" alt="" width="426" height="560"></div></div></section>"""
+# 같은 주에 같은 AI에게 두 질문을 한 쌍
+A, B = ({(c[0], c[1]): c[2] for c in QS[k]["cells"]} for k in ("living", "gift")); both = [x for x in A if x in B]
+PAIRS = {"n": len(both), "living": sum(A[x] and not B[x] for x in both), "gift": sum(B[x] and not A[x] for x in both), "both": sum(A[x] and B[x] for x in both), "neither": sum(not A[x] and not B[x] for x in both)}
+PW, PM, PQ, pairpots = D["claims"]["pair"]; pm = lambda d: (sum(v for x, v in d.items() if x[1] == PM), sum(x[1] == PM for x in d))
+CL = D["claims"]; QN = {"gift": "개업 선물", "living": "거실", "air": "공기 정화", "easy": "쉬운 식물"}
+def wrongs(r): return '<ul class="quote wrong">' + "".join(f'<li>“{e(t)}”<br><span class="small">{day(w)} 주, {e(m)}, {QN[k]} 질문</span><p>' + " ".join(f'<a class="chip" data-v="toxic" href="{r}plant/{x}/">{KO(x)}: 독성</a> <span class="small">{proof(P[x])}</span>' for x in ps) + "</p></li>" for k, w, m, ps, t in CL["toxic"]) + "</ul>"
+CLH = f"고양이나 개가 있어도 괜찮다고 AI가 이름을 댄 답변 {CL['n']}개 중 {len(CL['toxic'])}개에 독성 식물이 섞여 있었습니다"
+
+home = f"""<div class="bar">%HEAD%</div>{STALE}<main id="main">{wall}<div class="stage" data-v="toxic" id="stage"><div class="col" id="check"><div class="wrap act"><div class="ask"><h2 id="h1" class="big">선물할 화분, 그&nbsp;집 고양이가 씹어도 될까요?</h2>
 <fieldset class="pick"><legend>받는 곳에 누가 있나요</legend>{SEG("pet", PETS, "cat")}</fieldset>
-<div class="say" aria-live="polite"><h2 id="vh">{vh}</h2><p id="vt">{e(vt)}</p><div class="copy" id="askbox" hidden><p id="askmsg">혹시 거기 고양이나 강아지 있어요? 화분 보내려는데, 고양이나 강아지가 씹으면 탈이 나는 식물이 있다고 해서요.</p><button class="btn" type="button" data-copy="askmsg">물어볼 말 복사</button></div>
+<div class="say" aria-live="polite"><h3 id="vh">{vh}</h3><p id="vt">{e(vt)}</p><div class="copy" id="askbox" hidden><p id="askmsg">혹시 거기 고양이나 강아지 있어요? 화분 보내려는데, 고양이나 강아지가 씹으면 탈이 나는 식물이 있다고 해서요.</p><button class="btn" type="button" data-copy="askmsg">물어볼 말 복사</button></div>
 <div class="btns"><a class="btn" href="#swap" id="b1">대신 보낼 화분 보기</a><a class="btn line" href="tag/?pot=zz" id="b2">이름표 만들기</a></div><p class="src" id="vs">{sources(z)}</p></div></div>{scene(z, "")}</div>
-<div class="shelf"><p class="wrap"><label for="for">AI에게</label> <select id="for" name="for"><option value="gift" selected>개업 선물</option><option value="living">거실에 둘 큰</option><option value="air">공기 정화</option><option value="easy">키우기 쉬운</option></select> 화분을 물으면 나오는 순서</p><div class="row" id="shelf" role="group" aria-label="AI가 추천한 화분">{shelf}</div></div></main></div>
+<div class="shelf"><p class="wrap"><label for="for">AI에게</label> <select id="for" name="for"><option value="gift" selected>개업 선물</option><option value="living">거실에 둘 큰</option><option value="air">공기 정화</option><option value="easy">키우기 쉬운</option></select> 화분을 물으면 나오는 순서</p><div class="row" id="shelf" role="group" aria-label="AI가 추천한 화분">{shelf}</div></div></div></div>
 <div class="white"><div class="wrap"><div class="home" id="home" hidden><b>우리 집 화분</b><p id="homet"></p><ul id="homel"></ul></div></div><section class="sec" id="swap"><div class="wrap"><h2 id="swh">대신 보낼 화분</h2><p id="swp">고양이와 개에게 무독성으로 확인된 화분을 같은 질문의 답변에 많이 나온 순서로 골랐습니다.</p>
 <fieldset class="pick"><legend>놓을 자리</legend>{SEG("size", [("any","상관없음"),("small","책상이나 카운터"),("mid","선반"),("big","바닥에 세울 자리")], "any")}</fieldset><ul class="swap" id="swl">{cards(OKS("gift")[:3], "", "gift")}</ul></div></section>
-<section class="sec"><div class="wrap"><h2 id="wkh">{recenth(g)}</h2><p id="wkq">“{e(g['text'])}”에 대한 답변입니다. 매주 새 측정이 나오면 바뀝니다. <a href="{GR}/q/{g['slug']}">GenRank의 “{e(g['text'])}” 페이지</a></p><ul class="ans" id="wkl">{recent(g, "")}</ul>{KEYV}<p class="small" id="fresh" role="status">{day(D["week"])} 주까지 반영했습니다.</p><div class="btns"><a class="btn" href="paste/">내가 받은 답변 검사하기</a></div></div></section>
-<section class="sec"><div class="wrap"><h2>거실 화분 답변은 {lv['n']}개 중 {lv['pet']}개가 고양이나 개를 언급했습니다. 개업 선물 답변은 {g['pet']}개였습니다.</h2><p>그런데 개업 선물 답변 {g['n']}개 중 {g['toxic']}개가 고양이와 개에게 독성인 식물을 추천했습니다. 받는 사람은 그 답변을 볼 일이 없습니다.</p>{potlist(["gift", "living"])}<div class="btns"><a class="btn line" href="answers/">답변 {sum(q['n'] for q in D['questions'])}개를 어떻게 셌는지 보기</a></div></div></section>
-<section class="sec"><div class="wrap"><h2>이미 씹었다면</h2><div class="two"><ul class="do"><li><b>토하게 하지 마세요</b>고양이를 집에서 안전하게 토하게 할 방법은 없습니다. <a href="https://www.petpoisonhelpline.com/uncategorized/top-ten-things-to-remember-when-your-pet-is-poisoned/">Pet Poison Helpline</a></li><li><b>괜찮아 보여도 바로 전화하세요</b>증상이 없거나 가벼워도 나빠질 때까지 기다리지 말라고 안내합니다. <a href="https://www.aspca.org/news/my-pet-ate-something-when-should-i-seek-help">ASPCA</a></li><li><b>식물 조각이나 사진을 챙기세요</b>어떤 식물인지 알아야 병원이 판단할 수 있습니다. <a href="https://www.petpoisonhelpline.com/uncategorized/this-plant-or-that-plant/">Pet Poison Helpline</a></li></ul><div><p>병원에서 물어볼 것을 미리 채워 두면 전화가 빨라집니다. 식물, 시각, 양, 몸무게를 고르면 그대로 읽거나 보낼 수 있는 문장이 만들어집니다.</p><div class="btns"><a class="btn" href="chewed/">병원에 전할 말 만들기</a></div></div></div></div></section><section class="sec"><div class="wrap"><h2>이름으로 찾기</h2><ul class="names">{"".join(f'<li><a href="plant/{p["slug"]}/">{p["ko"]}</a></li>' for p in sorted(PLANTS, key=lambda p: p["ko"]))}</ul></div></section></div>"""
-page("", "선물할 화분, 그 집 고양이가 씹어도 될까요? | " + NAME, f"AI가 개업 선물로 추천한 화분이 고양이와 개에게 독성인지 보내기 전에 확인하세요. 답변 {g['n']}개 중 {g['toxic']}개가 독성 식물을 권했고 고양이나 개를 언급한 답변은 {g['pet']}개였습니다.", home, data=True, v="toxic",
+<section class="sec"><div class="wrap"><h2 id="wkh">{recenth(g)}</h2><p id="wkq">“{e(g['text'])}”에 대한 답변입니다. 매주 새 측정이 나오면 바뀝니다. <a href="{GR}/q/{g['slug']}">GenRank의 “{e(g['text'])}” 페이지</a></p><ul class="ans" id="wkl">{recent(g, "")}</ul>{KEYV}<div class="btns"><a class="btn" href="paste/">내가 받은 답변 검사하기</a></div></div></section>
+<section class="sec" id="pair"><div class="wrap"><h2>우리 집 화분을 물으면 {lv['pet']}번, 남에게 보낼 화분을 물으면 {g['pet']}번 고양이나 개 얘기를 했습니다</h2><p>같은 AI에게 같은 주에 두 질문을 한 답변 {PAIRS['n']}쌍입니다. 거실 답변에서만 얘기한 것이 {PAIRS['living']}쌍, 개업 선물 답변에서만 얘기한 것이 {PAIRS['gift']}쌍입니다. {PM}는 거실 질문 {pm(A)[1]}번에 {pm(A)[0]}번 얘기했고, 개업 선물 질문 {pm(B)[1]}번에는 {'한 번도 하지 않았습니다' if not pm(B)[0] else f'{pm(B)[0]}번 얘기했습니다'}.</p>
+<div class="vs"><figure><figcaption>우리 집 거실 화분을 물었을 때</figcaption><blockquote>“{e(PQ)}”</blockquote></figure><figure><figcaption>남에게 보낼 개업 화분을 물었을 때</figcaption><p>{" ".join(f'<a class="chip" data-v="{P[x]["v"]}" href="plant/{x}/">{KO(x)}</a>' for x in pairpots)}</p><p>추천한 화분은 이렇고, 고양이나 개 얘기는 없었습니다.</p></figure></div><p class="small">둘 다 {day(PW)} 주 {PM}의 답변입니다. 거실 답변은 한 문장만 옮겼습니다.</p></div></section>
+<section class="sec" id="wrong"><div class="wrap"><h2>{CLH}</h2><p>얘기를 꺼냈다고 다 맞지는 않았습니다. 답변 {CL['read']}개를 읽고 적었습니다.</p>{wrongs("")}<div class="btns"><a class="btn" href="paste/">내가 받은 답변 검사하기</a><a class="btn line" href="answers/">답변 {sum(q['n'] for q in D['questions'])}개를 어떻게 셌는지 보기</a></div></div></section>
+<section class="sec"><div class="wrap"><h2>이미 씹었다면</h2><div class="two"><ul class="do"><li><b>토하게 하지 마세요</b>고양이를 집에서 안전하게 토하게 할 방법은 없습니다. <a href="https://www.petpoisonhelpline.com/uncategorized/top-ten-things-to-remember-when-your-pet-is-poisoned/">Pet Poison Helpline</a></li><li><b>괜찮아 보여도 바로 전화하세요</b>증상이 없거나 가벼워도 나빠질 때까지 기다리지 말라고 안내합니다. <a href="https://www.aspca.org/news/my-pet-ate-something-when-should-i-seek-help">ASPCA</a></li><li><b>식물 조각이나 사진을 챙기세요</b>어떤 식물인지 알아야 병원이 판단할 수 있습니다. <a href="https://www.petpoisonhelpline.com/uncategorized/this-plant-or-that-plant/">Pet Poison Helpline</a></li></ul><div><p>병원에서 물어볼 것을 미리 채워 두면 전화가 빨라집니다. 식물, 시각, 양, 몸무게를 고르면 그대로 읽거나 보낼 수 있는 문장이 만들어집니다.</p><div class="btns"><a class="btn" href="chewed/">병원에 전할 말 만들기</a></div></div></div></div></section><section class="sec"><div class="wrap"><h2>이름으로 찾기</h2><ul class="names">{"".join(f'<li><a href="plant/{p["slug"]}/">{p["ko"]}</a></li>' for p in sorted(PLANTS, key=lambda p: p["ko"]))}</ul></div></section></div></main>"""
+page("", "선물할 화분, 그 집 고양이가 씹어도 될까요? | " + NAME, f"AI가 개업 선물로 추천한 화분이 고양이와 개에게 독성인지 보내기 전에 확인하세요. 답변 {g['n']}개 중 {g['toxic']}개가 독성 식물을 권했고 고양이나 개를 언급한 답변은 {g['pet']}개였습니다.", home, data=True, v="ok", more={"wall": WALL, "weeks": D["weeks"], "svc": SVC}, head1=PRE,
      ld={"@context":"https://schema.org","@type":"WebApplication","name":NAME,"url":SITE+"/","applicationCategory":"LifestyleApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}})
 
 # 식물별 주소
@@ -161,7 +193,7 @@ for k, q in QS.items():
     trs = "".join(f'<tr><th scope="row"><a href="{r}plant/{s}/">{KO(s)}</a> <span class="mk1" data-v="{P[s]["v"]}">{V[P[s]["v"]]}</span></th><td class="n">{q["n"]}개 중 <b>{N[s][k]}개</b></td><td>{bars(D["plants"][s]["q"][k]["weeks"])}</td></tr>' for s in top[:15])
     first_ok = next(s for s in top if P[s]["v"] == "ok")
     page(f"q/{k}/", f"AI가 추천한 {QT[k]}, 고양이가 씹어도 될까요? | {NAME}", f"“{q['text']}”에 대한 AI 답변 {q['n']}개를 세었습니다. {q['toxic']}개가 고양이와 개에게 독성인 식물을 추천했고, 고양이나 개를 언급한 답변은 {q['pet']}개였습니다.", f"""%HEAD%<main id="main" class="wrap plain white"><h1>AI가 추천한 {QT[k]}, 고양이가 씹어도 될까요?</h1><p>“{e(q['text'])}”에 대한 AI 답변 {q['n']}개({SPAN}) 중 {q['toxic']}개가 고양이와 개에게 독성인 식물을 추천했습니다. 고양이나 개를 언급한 답변은 {q['pet']}개입니다. 무독성으로 확인된 화분 가운데 가장 많이 나온 것은 {KO(first_ok)}({N[first_ok][k]}개)입니다. <a href="{GR}/q/{q['slug']}">GenRank의 “{e(q['text'])}” 페이지</a></p>
-<div class="btns"><a class="btn" href="{r}?for={k}&amp;pot={top[0]}">화분 골라 확인하기</a><a class="btn line" href="{r}paste/">내가 받은 답변 검사하기</a></div>
+<div class="btns"><a class="btn" href="{r}?for={k}&amp;pot={top[0]}#check">화분 골라 확인하기</a><a class="btn line" href="{r}paste/">내가 받은 답변 검사하기</a></div>
 <section class="sec"><h2>많이 추천된 화분과 판정</h2><p class="small" style="margin-top:14px">막대 하나가 한 주입니다. 막대가 가득 차면 그 주의 모든 답변이 추천했다는 뜻입니다.</p><table><thead><tr><th>화분</th><th>추천한 답변</th><th>주별 변화</th></tr></thead><tbody>{trs}</tbody></table></section>
 <section class="sec"><h2>고양이나 개를 언급한 답변의 주별 변화</h2><table><tbody><tr><th scope="row">고양이나 개를 언급</th><td class="n">{q['n']}개 중 <b>{q['pet']}개</b></td><td>{bars(petw)}</td></tr></tbody></table></section>
 <section class="sec"><h2>{recenth(q)}</h2><ul class="ans">{recent(q, r)}</ul>{KEYV}</section></main>""", og=f"q-{k}")
@@ -169,9 +201,9 @@ for k, q in QS.items():
 # 받은 답변 검사
 samples = "".join(f'<button class="btn line" type="button" data-sample="{e(", ".join(KO(x) for x in ps))}">{e(m)}</button>' for m, _, ps in g["recent"] if ps)
 page("paste/", f"AI가 추천한 화분, 고양이가 있어도 괜찮을까? 받은 답변 검사 | {NAME}", "AI에게 받은 식물 추천이나 꽃집 목록을 붙여 넣으면 고양이와 개가 씹었을 때 탈이 나는 화분을 짚어 주고, 대신 고를 무독성 화분과 다시 물을 말을 만들어 줍니다.", f"""%HEAD%<main id="main" class="wrap plain white"><h1>AI가 추천한 화분, 고양이가 있어도 괜찮을까요?</h1><p>AI에게 받은 답변이나 꽃집 목록을 그대로 붙여 넣으세요. 씹으면 탈이 나는 화분을 짚고, 대신 고를 화분과 다시 물을 말을 만들어 드립니다. 붙여 넣은 글은 이 기기 밖으로 나가지 않습니다.</p>
-<div class="two"><div class="form"><div class="f"><label for="txt">받은 답변</label><textarea id="txt" rows="9" placeholder="예: 개업 선물로는 금전수와 스투키가 좋고, 화사한 느낌을 원하면 호접란을 추천합니다."></textarea></div><div class="f"><b class="lb">받은 답변이 없다면 {day(D["week"])} 주에 AI가 추천한 식물로 해 보세요</b><div class="btns" style="margin-top:6px">{samples}</div><p class="small" style="margin-top:8px">“{e(g['text'])}”에 대한 답변입니다. <a href="{GR}/q/{g['slug']}">GenRank의 이 질문 페이지</a></p></div></div>
+<div class="two"><div class="form"><div class="f"><label for="txt">받은 답변</label><textarea id="txt" rows="9" placeholder="예: 개업 선물로는 금전수와 스투키가 좋고, 화사한 느낌을 원하면 호접란을 추천합니다."></textarea></div><div class="f"><b class="lb">받은 답변이 없다면 {day(D["week"])} 주에 AI가 추천한 식물로 해 보세요</b><div class="btns" style="margin-top:6px">{samples}</div><p class="small" style="margin-top:8px">“{e(g['text'])}”에 대한 답변입니다. <a href="{GR}/q/{g['slug']}">GenRank의 이 질문 페이지</a></p><div class="btns"><button class="btn line" type="button" data-sample="{e(CL["toxic"][-1][4])}">안전하다고 적었지만 독성이 섞인 문장</button></div><p class="small" style="margin-top:8px">{day(CL["toxic"][-1][1])} 주에 {e(CL["toxic"][-1][2])}가 거실 화분을 물었을 때 한 말입니다. <a href="{GR}/q/{QS[CL["toxic"][-1][0]]["slug"]}">GenRank의 거실 화분 질문 페이지</a></p></div></div>
 <div id="res" aria-live="polite"><h2 id="resh">붙여 넣으면 여기에 결과가 나옵니다</h2><p id="rest" class="small" style="margin-top:12px">이 사이트가 원문을 확인한 식물 {len(PLANTS)}종과 백합을 찾습니다. 목록에 없는 식물은 안전하다는 뜻이 아닙니다.</p><div id="marked" class="marked" hidden></div><ul id="resl" class="do"></ul><div class="copy" id="reask" hidden><p id="reaskt"></p><button class="btn" type="button" data-copy="reaskt">다시 물을 말 복사</button></div></div></div>
-<section class="sec"><h2>무엇을 찾나요</h2><ul class="do" style="margin-top:18px"><li><b>이름이 달라도 찾습니다</b>포토스는 스킨답서스로, 스파이더 플랜트는 접란으로 봅니다.</li><li><b>이름만으로 알 수 없으면 그렇게 말합니다</b>돈나무는 금전수와 파키라를 함께 부르는 이름이고, 고무나무와 드라세나는 여러 종을 묶은 이름입니다.</li><li><b>백합은 따로 알립니다</b>ASPCA는 백합이 고양이에게 신부전을 일으킬 수 있다고 적었습니다. 꽃다발로 많이 보내는 꽃이라 함께 찾습니다. <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily">ASPCA 원문</a></li></ul></section></main>""", og="paste", data=True)
+<section class="sec"><h2>무엇을 찾나요</h2><ul class="do" style="margin-top:18px"><li><b>이름이 달라도 찾습니다</b>포토스는 스킨답서스로, 스파이더 플랜트는 접란으로 봅니다.</li><li><b>이름만으로 알 수 없으면 그렇게 말합니다</b>돈나무는 금전수와 파키라를 함께 부르는 이름이고, 고무나무와 드라세나는 여러 종을 묶은 이름입니다.</li><li><b>안전하다는 말도 다시 봅니다</b>독성 식물 이름 곁에 안전하다, 무독성이다 같은 말이 있으면 따로 표시합니다. {CLH}. <a href="%R%answers/#wrong">어떤 답변이었는지 보기</a></li><li><b>백합은 따로 알립니다</b>ASPCA는 백합이 고양이에게 신부전을 일으킬 수 있다고 적었습니다. 꽃다발로 많이 보내는 꽃이라 함께 찾습니다. <a href="https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily">ASPCA 원문</a></li></ul></section></main>""", og="paste", data=True)
 
 # 이름표
 opts = "".join(f'<option value="{p["slug"]}"{" selected" if p["slug"]=="zz" else ""}>{p["ko"]}</option>' for p in sorted(PLANTS, key=lambda p: p["ko"]))
@@ -189,10 +221,17 @@ PERWEEK = f"질문마다 한 주에 답변이 {_pw[0][1]}개입니다." if len(_
 quotes = "".join(f'<li>{e(t)}<br><span class="small">{day(w)} 주, {e(m)}</span></li>' for w, m, t in g["quotes"])
 page("answers/", f"AI 답변 {sum(q['n'] for q in D['questions'])}개를 센 방법 | {NAME}", f"개업 선물 화분을 묻는 질문에 AI 답변 {g['n']}개 중 {g['toxic']}개가 독성 식물을 추천했고, 반려동물을 언급한 답변은 {g['pet']}개였습니다. 센 방법과 한계를 적었습니다.", f"""%HEAD%<main id="main" class="wrap plain white"><h1>개업 선물 답변 {g['n']}개 중 반려동물을 언급한 답변은 {g['pet']}개</h1><p>GenRank.com이 매주 같은 질문을 AI 서비스에 던져 모은 답변 원문을 {SPAN} {len(D["weeks"])}주치 읽고 셌습니다.</p>{potlist()}
 <section class="sec"><h2>개업 선물 답변에서 반려동물을 언급한 {g['pet']}개</h2><ul class="quote">{quotes}</ul><p class="small" style="margin-top:14px">해당 문장만 옮겼습니다. 전체 답변은 <a href="{GR}/q/{g['slug']}">GenRank의 이 질문 페이지</a>에 있습니다.</p></section>
-<section class="sec"><h2>센 방법</h2><ul class="do" style="margin-top:18px"><li><b>추천한 식물</b>GenRank가 답변마다 뽑아 둔 이름을 쓰고, 같은 식물의 다른 이름(포토스와 스킨답서스처럼)은 하나로 합쳤습니다. 고무나무나 드라세나처럼 종류를 알 수 없는 이름은 독성 식물 수에 넣지 않았습니다.</li><li><b>반려동물 언급</b>답변 본문에 고양이, 강아지, 반려동물, 반려견, 반려묘, 애완이 나오면 셌습니다. 반려식물이라는 말과 출처 링크 제목은 뺐습니다. 언급했다고 해서 충분히 설명했다는 뜻은 아닙니다.</li><li><b>독성 식물</b>답변에 나온 식물 가운데 하나라도 이 사이트의 독성 {c['toxic']}종에 들면 셌습니다.</li></ul></section>
-<section class="sec"><h2>한계</h2><p style="margin-top:14px">{PERWEEK} 질문 하나당 {g['n']}개라 작은 차이는 우연일 수 있습니다. 질문 네 개의 답변만 읽었으니 다르게 물으면 결과도 달라질 수 있습니다. 독성 정보는 미국 기관의 원문이라 국내에서 다른 이름으로 팔리는 품종까지 다루지는 못합니다.</p></section></main>""", og="answers")
+<section class="sec"><h2>같은 AI, 같은 주, 다른 질문</h2><p style="margin-top:14px">GenRank는 같은 주에 같은 AI에게 두 질문을 모두 했습니다. 그래서 답변을 {PAIRS['n']}쌍으로 묶어 견줄 수 있습니다.</p><table><thead><tr><th>고양이나 개 얘기를</th><th>쌍의 수</th></tr></thead><tbody><tr><th scope="row">거실 화분 답변에서만 함</th><td class="n"><b>{PAIRS['living']}</b></td></tr><tr><th scope="row">개업 선물 답변에서만 함</th><td class="n"><b>{PAIRS['gift']}</b></td></tr><tr><th scope="row">둘 다 함</th><td class="n"><b>{PAIRS['both']}</b></td></tr><tr><th scope="row">둘 다 하지 않음</th><td class="n"><b>{PAIRS['neither']}</b></td></tr></tbody></table></section>
+<section class="sec" id="wrong"><h2>{CLH}</h2><p style="margin-top:14px">답변 {CL['read']}개({day(CL['to'])} 주까지)를 읽고, 식물 이름을 대며 반려동물에게 안전하다고 했거나 반려동물이 있는 집에 권한 답변만 골랐습니다. 여인초와 스투키는 NC State 대학 도감, 스파티필름은 ASPCA가 독성으로 적은 식물입니다. 원문끼리 말이 갈리는 파키라나 접란만 섞인 답변 {CL['mixed']}개는 틀렸다고 세지 않았습니다.</p>{wrongs("../")}</section>
+<section class="sec"><h2>센 방법</h2><ul class="do" style="margin-top:18px"><li><b>추천한 식물</b>GenRank가 답변마다 뽑아 둔 이름을 쓰고, 같은 식물의 다른 이름(포토스와 스킨답서스처럼)은 하나로 합쳤습니다. 고무나무나 드라세나처럼 종류를 알 수 없는 이름은 독성 식물 수에 넣지 않았습니다.</li><li><b>반려동물 언급</b>답변 본문에 고양이, 강아지, 반려동물, 반려견, 반려묘, 애완이 나오면 셌습니다. 반려식물이라는 말과 출처 링크 제목은 뺐습니다. 언급했다고 해서 충분히 설명했다는 뜻은 아닙니다.</li><li><b>괜찮다고 한 답변</b>자동으로 세면 틀리기 쉬워 답변을 하나씩 읽어 <a href="https://github.com/xdotex/goyangi-hwabun/blob/main/data/claims.py">data/claims.py</a>에 적었습니다. extract.py가 옮긴 문장이 원문에 그대로 있는지 다시 확인합니다.</li><li><b>독성 식물</b>답변에 나온 식물 가운데 하나라도 이 사이트의 독성 {c['toxic']}종에 들면 셌습니다.</li></ul></section>
+<section class="sec"><h2>한계</h2><p style="margin-top:14px">{PERWEEK} 같은 AI가 여러 주에 걸쳐 답한 것이라 답변끼리 완전히 따로는 아닙니다. 질문 하나당 {g['n']}개라 작은 차이는 우연일 수 있습니다. 질문 네 개의 답변만 읽었으니 다르게 물으면 결과도 달라질 수 있습니다. 독성 정보는 미국 기관의 원문이라 국내에서 다른 이름으로 팔리는 품종까지 다루지는 못합니다.</p></section></main>""", og="answers")
 page("404.html", f"없는 쪽입니다 | {NAME}", "주소가 바뀌었거나 없는 쪽입니다. 화분 48종 목록에서 식물 이름을 찾아보세요.", f"""%HEAD%<main id="main" class="wrap plain white"><h1>찾는 페이지가 없습니다</h1><p>주소를 다시 확인하거나 전체 목록에서 식물 이름을 찾아보세요.</p><div class="btns"><a class="btn" href="{SITE}/plants/">식물 48종 보기</a></div></main>""")
-pages["404.html"] = pages["404.html"].replace('href="style.css', f'href="{SITE}/style.css').replace('src="app.js', f'src="{SITE}/app.js').replace('href="./"', f'href="{SITE}/"').replace('href="plants/"', f'href="{SITE}/plants/"').replace('href="paste/"', f'href="{SITE}/paste/"').replace('href="tag/"', f'href="{SITE}/tag/"').replace('href="chewed/"', f'href="{SITE}/chewed/"').replace('href="answers/"', f'href="{SITE}/answers/"').replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
+page("offline.html", f"연결이 끊겼습니다 | {NAME}", "인터넷 연결이 끊겨 이 쪽을 열지 못했습니다. 연결 없이 쓸 수 있는 화면을 모았습니다.", f"""%HEAD%<main id="main" class="wrap plain white"><h1>연결이 끊겨 이 쪽을 열지 못했습니다</h1><p>아래 화면은 연결 없이도 열립니다. 연결되면 이 쪽을 다시 여세요.</p><div class="btns"><a class="btn" href="chewed/">병원에 전할 말 만들기</a><a class="btn line" href="paste/">받은 답변 검사</a><a class="btn line" href="plants/">식물 48종 판정</a></div></main>""")
+ROOT = urllib.parse.urlparse(SITE).path + "/"
+for x in ("404.html", "offline.html"):             # 어느 주소에서 열려도 되도록 주소를 뿌리부터 적는다
+    t = pages[x].replace('data-root=""', f'data-root="{ROOT}"').replace('href="./"', f'href="{ROOT}"').replace(f'href="{SITE}/plants/"', f'href="{ROOT}plants/"')
+    for a in ("style.css", "app.js", "status.js", "icon.png", "fonts/", "plants/", "paste/", "tag/", "chewed/", "answers/"): t = t.replace(f'href="{a}', f'href="{ROOT}{a}').replace(f'src="{a}', f'src="{ROOT}{a}')
+    pages[x] = t.replace('<link rel="canonical"', '<meta name="robots" content="noindex"><link rel="canonical"')
 
 def ogimg(path, v, slug, big, rib, cat=None):
     im = Image.new("RGB", (1200, 630), {"toxic": "#c52f4d", "ok": "#bfe2d0", "mixed": "#f0cd62", "unknown": "#c6ced4"}[v]); d = ImageDraw.Draw(im); on = "white" if v == "toxic" else "#17271f"
@@ -205,13 +244,42 @@ def ogimg(path, v, slug, big, rib, cat=None):
     for i, ch in enumerate(rib): d.text((x + 32, 34 + i * 46 + 22), ch, font=F(42), fill="#b3203f" if v == "toxic" else "#151515", anchor="mm")
     im.save(path, quality=86)
 
+def wallimg(path, k, W, H, cols, top, size):
+    """첫 장면을 그대로 그린 그림. 링크 미리보기(가로)와 보내기(세로)에 쓴다."""
+    S = 2; im = Image.new("RGB", (W * S, H * S), "#c52f4d"); d = ImageDraw.Draw(im); F = lambda n: ImageFont.truetype(str(SRC / "fonts/SongMyung-Regular.ttf"), n * S); c = WALL[k]
+    tox = sum(bool(toxic1(x[3])) for x in c); pet = sum(x[2] for x in c); y = 30 * S
+    for line in ([f"AI가 고른 {'개업' if k == 'gift' else '거실'} 화분 {len(c)}개,", "고양이가 지나간 뒤"] if W < H else [f"AI가 고른 {'개업' if k == 'gift' else '거실'} 화분 {len(c)}개, 고양이가 지나간 뒤"]): d.text((44 * S, y), line, font=F(size), fill="white"); y += int(size * 1.28) * S
+    rows = -(-len(c) // cols); foot = 236 if W < H else 128; cw = W * S / cols; ch = (H - top - foot) * S / rows; cache = {}
+    for i, (_, _, said, ps) in enumerate(c):
+        x0, y0 = i % cols * cw, top * S + i // cols * ch; t = toxic1(ps); s1 = t or (ps[0] if ps else None)
+        if not t: d.rectangle([x0, y0, x0 + cw, y0 + ch], fill="#fdfcf9")
+        if s1:
+            if (s1, bool(t)) not in cache:
+                a = Image.open(SRC / f"img/{s1}-s.webp").convert("RGBA"); a.thumbnail((int(cw * .9), int(ch * .93)), Image.LANCZOS)
+                if t:                                    # 오른쪽 위를 베어 문 자국
+                    m = a.getchannel("A"); b = ImageDraw.Draw(m); u = a.width
+                    for px, py, r in ((.82, .18, .27), (.50, .04, .19), (1.0, .56, .20)): b.ellipse([(px - r) * u, (py - r * .9) * u, (px + r) * u, (py + r * 1.1) * u], fill=0)
+                    a.putalpha(m)
+                cache[(s1, bool(t))] = a
+            a = cache[(s1, bool(t))]; im.paste(a, (int(x0 + (cw - a.width) / 2), int(y0 + ch - a.height)), a)
+        else: q = cw * .2; d.polygon([(x0 + cw / 2 - q, y0 + ch * .58), (x0 + cw / 2 + q, y0 + ch * .58), (x0 + cw / 2 + q * .8, y0 + ch * .96), (x0 + cw / 2 - q * .8, y0 + ch * .96)], outline="#17271f", width=2 * S)
+        if said:
+            u = cw * .15; bx, by = x0 + cw * .24, y0 + ch * .2
+            for sg in (-1, 1): d.polygon([(bx, by), (bx + sg * u * 1.5, by - u * .8), (bx + sg * u * 1.5, by + u * .8)], fill="#fffefb", outline="#b9b3a6")
+            d.ellipse([bx - u * .4, by - u * .4, bx + u * .4, by + u * .4], fill="#fffefb", outline="#b9b3a6")
+    fy = (H - foot) * S; d.rectangle([0, fy, W * S, H * S], fill="#af2a45"); a = Image.open(SRC / "img/cat-sit.webp").convert("RGBA"); a.thumbnail((400 * S, int((foot - 10) * S)), Image.LANCZOS); im.paste(a, (W * S - a.width - 26 * S, H * S - a.height - 6 * S), a)
+    lines = [f"{tox}개가 씹으면 탈나는 화분을 권함", f"고양이나 개 얘기를 한 답변은 {pet}개", f"{SHORT}, 출처: GenRank.com"]; n = 33 if W < H else 29; y = fy + (34 if W < H else 14) * S
+    for i, t in enumerate(lines): m = n if i < 2 else int(n * .72); d.text((44 * S, y), t, font=F(m), fill="white"); y += int(m * 1.55) * S
+    im.resize((W, H), Image.LANCZOS).save(path, quality=86)
+
 def main():
     if DIST.exists(): shutil.rmtree(DIST)
     shutil.copytree(SRC / "img", DIST / "img"); (DIST / "og").mkdir(); (DIST / "qr").mkdir(); (DIST / "fonts").mkdir()
     for path, h in pages.items():
         f = DIST / (path if path.endswith(".html") else path + "index.html"); f.parent.mkdir(parents=True, exist_ok=True); f.write_text(h)
-    for n in ("style.css", "app.js", "bow.svg"): shutil.copy(SRC / n, DIST / n)
-    text = "".join(pages.values()) + (SRC / "app.js").read_text() + "".join(chr(c) for c in range(32, 127))
+    for n in ("style.css", "app.js", "status.js", "bow.svg"): shutil.copy(SRC / n, DIST / n)
+    (DIST / "sw.js").write_text((SRC / "sw.js").read_text().replace("__VER__", VER))
+    text = "".join(pages.values()) + (SRC / "app.js").read_text() + (SRC / "status.js").read_text() + "".join(chr(c) for c in range(32, 127))
     ks = "".join(bytes([a, b]).decode("euc-kr") for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF))   # 이름표에 직접 적는 글자용
     for src, dst, chars in (("SongMyung-Regular", "song", text), ("GothicA1-Regular", "gothic", text), ("GothicA1-Bold", "gothic-b", text), ("SongMyung-Regular", "song-full", text + ks)):
         o = subset.Options(); o.flavor = "woff2"; o.layout_features = ["*"]; f = TTFont(SRC / f"fonts/{src}.ttf"); s = subset.Subsetter(o); s.populate(text=chars); s.subset(f); f.flavor = "woff2"; f.save(DIST / f"fonts/{dst}.woff2")
@@ -219,12 +287,13 @@ def main():
     for s, p in P.items():
         ogimg(DIST / f"og/{s}.jpg", p["v"], s, [j(p["ko"], "을", "를"), "고양이가 씹으면"], {"toxic": "탈나요", "ok": "무독성", "mixed": "엇갈림", "unknown": "확인안됨"}[p["v"]], {"toxic": "reach", "ok": "sit"}.get(p["v"], "walk"))
         segno.make(f"{SITE}/plant/{s}/", error="m").save(str(DIST / f"qr/{s}.png"), scale=8, border=1, dark="#17271f")
-    ogimg(DIST / "og/home.jpg", "toxic", "zz", ["선물할 화분,", "그 집 고양이가", "씹어도 될까요?"], "축개업", "reach")
+    wallimg(DIST / "og/home.jpg", "gift", 1200, 630, 18, 104, 50)
+    for k in WALL: wallimg(DIST / f"og/wall-{k}.jpg", k, 1080, 1350, 9, 190, 60)
     ogimg(DIST / "og/chewed.jpg", "toxic", "pothos", ["고양이가", "화분을 씹었다면"], "먼저전화", "reach")
     ogimg(DIST / "og/answers.jpg", "toxic", "zz", [f"개업 선물 답변 {g['n']}개", f"고양이 얘기는 {g['pet']}개"], "축개업", "walk")
     ogimg(DIST / "og/paste.jpg", "toxic", "stucky", ["AI가 추천한 화분,", "고양이가 있어도", "괜찮을까요?"], "답변검사", "reach")
     for k, q in QS.items(): ogimg(DIST / f"og/q-{k}.jpg", "toxic", max(P, key=lambda s: N[s].get(k, 0)), [f"AI가 추천한", QT[k] + ",", "씹어도 될까요?"], f"{q['n']}개중", "reach")
-    (DIST / "latest.json").write_text(json.dumps({"source": "출처: GenRank.com", "week": D["week"], "span": SHORT, "q": {k: {x: q[x] for x in ("n", "slug", "text", "pet", "toxic", "recent")} for k, q in QS.items()}, "n": N}, ensure_ascii=False))   # 열어 둔 화면이 새 주를 확인하는 파일
+    (DIST / "latest.json").write_text(json.dumps({"source": "출처: GenRank.com", "week": D["week"], "span": SHORT, "q": {k: {x: q[x] for x in ("n", "slug", "text", "pet", "toxic", "recent")} for k, q in QS.items()}, "n": N, "wall": WALL, "weeks": D["weeks"], "svc": SVC}, ensure_ascii=False))   # 열어 둔 화면이 새 주를 확인하는 파일
     ic = Image.new("RGB", (192, 192), "#c52f4d"); a = Image.open(SRC / "img/zz.webp").convert("RGBA"); a.thumbnail((170, 176)); ic.paste(a, (96 - a.width // 2, 188 - a.height), a); ic.save(DIST / "icon.png")
     urls = "".join(f"<url><loc>{SITE}/{x}</loc><lastmod>{dt.date.today()}</lastmod></url>" for x in pages if not x.endswith(".html"))
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
