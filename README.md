@@ -68,7 +68,7 @@ GenRank의 새 측정 주가 끝날 때마다 `refresh.sh`를 실행합니다. �
 
 ## 느리거나 실패하거나 비었을 때
 
-화면 안내는 [`src/app.js`](src/app.js)의 `fresh()`(확인 중, 늦어짐, 실패와 다시 확인 버튼), `redraw()`(그 주에 답변이 없음), `paste()`(식물을 못 찾음)에 있습니다. API 쪽 처리는 [`genrank_api.py`](genrank_api.py)의 `get()`에 있습니다.
+화면 안내는 [`src/app.js`](src/app.js)의 `fresh()`(확인 중, 늦어짐, 실패와 다시 확인 버튼), `week()`(그 주에 답변이 없음), `paste()`(식물을 못 찾음)에 있습니다. API 쪽 처리는 [`genrank_api.py`](genrank_api.py)의 `get()`에 있습니다.
 
 | 상황 | 처리 |
 |---|---|
