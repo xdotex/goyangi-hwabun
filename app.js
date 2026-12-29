@@ -7,7 +7,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const val = n => { const x = $(`input[name="${n}"]:checked`); return x ? x.value : ""; };
   const store = { get() { try { return JSON.parse(localStorage.getItem("pots") || "[]"); } catch { return []; } }, set(v) { try { localStorage.setItem("pots", JSON.stringify(v)); return true; } catch { return false; } } };
-  const arg = new URLSearchParams(location.search);
+  const arg = new URLSearchParams(location.search), calm = () => matchMedia("(prefers-reduced-motion:reduce)").matches;
 
   // 복사: 권한이 없으면 글을 선택해 준다
   $$("[data-copy]").forEach(b => b.addEventListener("click", async () => {
@@ -18,8 +18,9 @@
   }));
 
   // 측정 주가 오래되면 알린다
-  const age = (Date.now() - Date.parse(document.body.dataset.week)) / 864e5, old = $("#old");
-  if (old && age > 15) { const [, m, d] = document.body.dataset.week.split("-"); old.hidden = false; old.firstElementChild.innerHTML = `추천 횟수는 ${+m}월 ${+d}일 주까지 센 것입니다. 그 뒤의 답변은 <a href="https://www.genrank.com/ko-kr/c/animals-plants">GenRank</a>에서 볼 수 있습니다. 독성 정보는 그대로 유효합니다.`; }
+  const stale = week => { const age = (Date.now() - Date.parse(week)) / 864e5, old = $("#old"); if (!old) return; old.hidden = age <= 15;
+    if (age > 15) { const [, m, d] = week.split("-"); old.firstElementChild.innerHTML = `추천 횟수는 ${+m}월 ${+d}일 주까지 센 것입니다. 그 뒤의 답변은 <a href="https://www.genrank.com/ko-kr/c/animals-plants">GenRank</a>에서 볼 수 있습니다. 독성 정보는 그대로 유효합니다.`; } };
+  stale(document.body.dataset.week);
 
   // 우리 집 화분
   $$("[data-own]").forEach(b => {
@@ -37,7 +38,8 @@
   const hurt = (p, who) => p.signs ? `${j(who, "이", "가")} 씹으면 나타날 수 있는 증상: ${p.signs}.${who !== "개" && p.cat ? ` ${p.cat}.` : ""}` : `${j(p.src, "이", "가")} 고양이와 개에게 문제가 되는 식물로 분류했습니다. 구체적인 증상은 적혀 있지 않습니다.`;
   const link = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`, proof = p => !p.url ? "독성 근거: 찾지 못함" : p.v === "mixed" ? `무독성이라는 원문: ${link(p.url, `${p.src}의 ${p.page} 페이지`)}<br>문제가 된다는 원문: ${link(p.url2, p.src2)}` : `${p.v === "ok" ? "무독성" : "독성"} 근거: ${link(p.url, `${p.src}의 ${p.page} 페이지`)}`;
   const stage = $("#stage"); let redraw = () => {}; const day = w => `${+w.slice(5, 7)}월 ${+w.slice(8)}일`;
-  if (stage && P) { main(); fresh(); } if ($("#tag")) tag(); if ($("#out")) chewed(); if ($("#txt")) paste();
+  const SAY = STATUS.SAY; let rewall = () => {};
+  if (stage && P) { main(); wall(); fresh(); } if ($("#tag")) tag(); if ($("#out")) chewed(); if ($("#txt")) paste();
 
   function main() {
     const st = { pot: has(P, arg.get("pot")) ? arg.get("pot") : "zz", pet: ["cat", "dog", "both", "unsure"].includes(arg.get("pet")) ? arg.get("pet") : "cat", for: has(D.q, arg.get("for")) ? arg.get("for") : "gift", size: "any" };
@@ -84,7 +86,7 @@
       $("#swp").textContent = (first.length ? `첫 번째는 ${j(p.ko, "과", "와")} 비슷한 느낌으로 골랐고, 나머지는 ` : "") + "고양이와 개에게 무독성으로 확인된 화분을 같은 질문의 답변에 많이 나온 순서로 골랐습니다.";
       $("#swl").innerHTML = pick.map(s => `<li data-v="ok"><a class="im" href="${R}plant/${s}/" tabindex="-1" aria-hidden="true"><img src="${R}img/${s}.webp" alt="" loading="lazy" width="300" height="400"></a><h3><a href="${R}plant/${s}/">${esc(P[s].ko)}</a></h3>${s === first[0] ? `<p>${esc(look[1])}입니다.</p>` : ""}<p class="small">${count(s) && P[s].g ? `${link(P[s].g, `AI 답변 ${q.n}개 중 ${count(s)}개`)}가 추천했고, ` : "이 질문의 답변에는 없었지만 "}${esc(P[s].src)} 기준 무독성입니다.</p><div class="btns" style="margin-top:8px"><button class="btn line" type="button" data-pot="${s}" style="padding:6px 13px">이 화분으로 바꾸기</button></div></li>`).join("");
     }
-    document.addEventListener("click", ev => { const b = ev.target.closest("button[data-pot]"); if (!b) return; st.pot = b.dataset.pot; draw(true); if (b.closest("#swl")) scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); });
+    document.addEventListener("click", ev => { const b = ev.target.closest("button[data-pot]"); if (!b) return; const far = b.closest("#swl, #walld"); st.pot = b.dataset.pot; draw(true); /* draw()가 목록을 다시 그려 b가 사라진다 */ if (far) $("#check").scrollIntoView({ behavior: calm() ? "auto" : "smooth" }); });
     document.addEventListener("change", ev => {
       const { name, value } = ev.target; if (!["pet", "for", "size"].includes(name)) return; st[name] = value;
       if (name === "for") { week(value); shelf(); if (!count(st.pot)) st.pot = $("#shelf button").dataset.pot; }
@@ -93,6 +95,66 @@
     $(`input[name="pet"][value="${st.pet}"]`).checked = true; $("#for").value = st.for;
     if (st.for !== "gift") { shelf(); week(st.for); } draw(false); redraw = () => { shelf(); week(st.for); draw(false); };
     const on = $("#shelf [aria-pressed=true]"); if (on) $("#shelf").scrollLeft = on.offsetLeft - 20;
+    if (has(P, arg.get("pot")) && !location.hash) $("#check").scrollIntoView();
+  }
+
+  // 첫 장면: 답변 하나가 화분 하나. 고양이가 지나간 자리마다 독성 화분이 든 답변이 붉게 바뀐다
+  function wall() {
+    const box = $("#wall"), yard = $("#yard"), walker = $("#walker"), root = document.documentElement, big = $("#wbig"), txt = $("#wtxt"), again = $("#wagain"), share = $("#wshare");
+    const NAME = { gift: "개업", living: "거실" }, tox = c => c[3].find(s => has(P, s) && P[s].v === "toxic"), said = k => D.wall[k].filter(c => c[2]).length; let k = "gift", raf = 0, late = 0;
+    function wallText() {                                  // build.py의 walltext()와 같은 문장
+      const c = D.wall[k], bad = c.filter(tox).length, none = c.filter(x => !tox(x));
+      const left = !none.length ? "하나도 빠지지 않았습니다." : none.every(x => !x[3].length) ? `남은 ${none.length}개는 화분 이름을 하나도 대지 않은 답변입니다.` : `남은 ${none.length}개에는 독성으로 확인된 화분이 없었습니다.`;
+      return [`답변 ${c.length}개 중 ${bad}개가 탈나는 화분을 권했습니다`, left + (k === "gift" ? ` 고양이나 개 얘기를 꺼낸 답변은 ${said("gift")}개입니다.` : ` 이번에는 ${said("living")}개가 고양이나 개 얘기를 꺼냈습니다. 같은 AI에게 같은 주에 남에게 보낼 화분을 물었을 때는 ${said("gift")}개였습니다.`)];
+    }
+    function cells() {
+      yard.innerHTML = D.wall[k].map((c, i) => { const t = tox(c), s = t || c[3].find(x => has(P, x)); return `<button type="button" data-i="${i}" class="${t ? "hit" : "left"}${c[2] ? " said" : ""}" tabindex="${i ? -1 : 0}" aria-label="${esc(`${day(D.weeks[c[0]])} 주 ${D.svc[c[1]]}, ${s ? P[s].ko : "화분 이름 없음"}${c[2] ? ", 고양이나 개 얘기를 함" : ""}`)}">${s ? `<img src="${R}img/${s}-s.webp" alt="" width="108" height="142">` : "<i></i>"}</button>`; }).join("");
+      $("#wsub").textContent = `“${D.q[k].text}”에 대한 AI 답변 하나가 화분 하나입니다.`;
+      yard.setAttribute("aria-label", `AI 답변 ${D.wall[k].length}개. 화살표 키로 옮기고 누르면 그 답변이 추천한 화분이 나옵니다`);
+      $("#wsrc").href = `https://www.genrank.com/ko-kr/q/${D.q[k].slug}`; $("#walld").innerHTML = "<p>화분을 누르면 그 답변이 추천한 화분이 모두 나옵니다.</p>"; broken();
+    }
+    // 그림을 못 받으면 빈 화분 모양으로 둔다
+    const broken = () => $$("img", yard).forEach(i => { const no = () => { i.replaceWith(document.createElement("i")); }; if (i.complete && !i.naturalWidth && i.currentSrc) no(); else i.addEventListener("error", no, { once: true }); });
+    const head = t => { $("#wh1").textContent = `AI가 고른 ${NAME[k]} 화분 ${D.wall[k].length}개, 고양이가 ${t}`; };
+    function done() {
+      cancelAnimationFrame(raf); clearTimeout(late); head("지나갔습니다"); $$("button", yard).forEach((b, i) => b.classList.toggle("hit", !!tox(D.wall[k][i])));
+      box.classList.remove("run"); box.dataset.v = "toxic"; walker.hidden = true; [big.textContent, txt.textContent] = wallText(); again.hidden = calm();
+      try { sessionStorage.setItem("walked", "1"); } catch { /* 저장을 막은 브라우저에서는 매번 지나간다 */ }
+    }
+    function walk() {
+      cancelAnimationFrame(raf); clearTimeout(late); if (calm()) return done();
+      box.classList.add("run"); box.dataset.v = "ok"; walker.hidden = false; again.hidden = true; head("지나갑니다"); let n = 0; const count = $("#wcount"); count.textContent = ""; const list = $$("button", yard).map((b, i) => ({ b, x: b.offsetLeft + b.offsetWidth / 2, t: tox(D.wall[k][i]) })); list.forEach(o => o.b.classList.remove("hit"));
+      const W = yard.offsetWidth, w = walker.offsetWidth || 120, T = 2800, t0 = performance.now();
+      const step = now => { const f = Math.min(1, (now - t0) / T), x = -w + (W + w) * f; walker.style.transform = `translate(${x}px,${Math.abs(Math.sin(f * 22)) * -4}px)`;
+        for (const o of list) if (o.t && !o.b.classList.contains("hit") && o.x < x + w * .8) { o.b.classList.add("hit"); count.textContent = `탈나는 화분 ${++n}개`; }
+        f < 1 ? raf = requestAnimationFrame(step) : done(); };
+      raf = requestAnimationFrame(step); late = setTimeout(done, T + 1500);
+    }
+    function tell(i) {
+      const c = D.wall[k][i], other = k === "gift" ? "living" : "gift", o = D.wall[other].find(x => x[0] === c[0] && x[1] === c[1]), names = c[3].filter(s => has(P, s));
+      $("#walld").innerHTML = `<p><b>${day(D.weeks[c[0]])} 주, ${esc(D.svc[c[1]])}의 답변</b> ${c[2] ? "고양이나 개 얘기를 했습니다." : "고양이나 개 얘기는 없었습니다."}${o && !!o[2] !== !!c[2] ? ` 같은 주에 ${other === "gift" ? "남에게 보낼 화분" : "거실 화분"}을 물었을 때는 ${o[2] ? "했습니다" : "하지 않았습니다"}.` : ""}</p>` + (names.length ? `<div class="chips">${names.map(s => `<button type="button" class="chip" data-pot="${s}" data-v="${P[s].v}">${esc(P[s].ko)}</button>`).join("")}</div>` : "<p>화분 이름을 하나도 대지 않았습니다.</p>");
+      $$("button", yard).forEach((b, n) => { b.tabIndex = n === i ? 0 : -1; b.toggleAttribute("data-on", n === i); });
+    }
+    yard.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) tell(+b.dataset.i); });
+    yard.addEventListener("keydown", ev => {
+      const b = $$("button", yard), i = b.indexOf(document.activeElement); if (i < 0) return; const col = b.filter(x => x.offsetTop === b[0].offsetTop).length;
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + col, ArrowUp: i - col, Home: 0, End: b.length - 1 }[ev.key]; if (to === undefined) return; ev.preventDefault();
+      if (b[to]) { b[i].tabIndex = -1; b[to].tabIndex = 0; b[to].focus(); }
+    });
+    box.addEventListener("change", ev => { if (ev.target.name !== "wall") return; k = ev.target.value; cells(); walk(); });
+    again.addEventListener("click", walk);
+    share.addEventListener("click", async () => {
+      const old = "이 장면 보내기", say = t => { share.textContent = t; setTimeout(() => { share.textContent = old; }, 2600); }, url = D.site + (k === "gift" ? "/" : "/?wall=living"), text = wallText().join(". ");
+      if (navigator.share) {
+        const d = { title: document.title, text, url };
+        try { const r = await fetch(`${R}og/wall-${k}.jpg`), f = r.ok && new File([await r.blob()], "고양이가_지나간_화분.jpg", { type: "image/jpeg" }); if (f && navigator.canShare && navigator.canShare({ files: [f] })) d.files = [f]; } catch { /* 그림을 못 받으면 글과 주소만 보낸다 */ }
+        try { await navigator.share(d); return; } catch (er) { if (er.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(`${text}\n${url}`); say("글과 주소를 복사했습니다"); } catch { say("화면을 캡처해 보내세요"); }
+    });
+    if (arg.get("wall") === "living") { k = "living"; $('input[name="wall"][value="living"]').checked = true; cells(); }
+    const go = root.classList.contains("pre"); if (go) walk(); else done(); root.classList.remove("pre"); broken();
+    rewall = () => { cells(); done(); };
   }
 
   function tag() {
@@ -126,47 +188,53 @@
   // 최근 주의 답변. 처음 HTML에도 같은 내용이 들어 있다
   function week(k) {
     const q = D.q[k], bad = q.recent.filter(r => r[2].some(s => has(P, s) && P[s].v === "toxic")).length;
-    $("#wkh").textContent = q.recent.length ? `${day(D.week)} 주에는 답변 ${q.recent.length}개 중 ${bad}개가 독성 식물을 추천했습니다` : `${day(D.week)} 주에는 받은 답변이 없습니다`;
+    $("#wkh").textContent = q.recent.length ? `${day(D.week)} 주에는 답변 ${q.recent.length}개 중 ${bad}개가 독성 식물을 추천했습니다` : SAY.noAnswers(day(D.week));
     $("#wkq").innerHTML = `“${esc(q.text)}”에 대한 답변입니다. 매주 새 측정이 나오면 바뀝니다. ${link(`https://www.genrank.com/ko-kr/q/${q.slug}`, `GenRank의 “${q.text}” 페이지`)}`;
-    $("#wkl").innerHTML = q.recent.length ? q.recent.map(([m, pet, ps]) => `<li><span class="small">${esc(m)}${pet ? ", 고양이나 개를 언급함" : ""}</span><p>${ps.filter(s => has(P, s)).map(s => `<a data-v="${P[s].v}" href="${R}plant/${s}/">${esc(P[s].ko)}</a>`).join(" ") || "이 사이트가 판정한 식물은 나오지 않았습니다."}</p></li>`).join("") : "<li>이 질문에는 이번 주 답변이 없습니다. 앞 주까지 센 숫자는 위에 그대로 있습니다.</li>";
+    $("#wkl").innerHTML = q.recent.length ? q.recent.map(([m, pet, ps]) => `<li><span class="small">${esc(m)}${pet ? ", 고양이나 개를 언급함" : ""}</span><p>${ps.filter(s => has(P, s)).map(s => `<a data-v="${P[s].v}" href="${R}plant/${s}/">${esc(P[s].ko)}</a>`).join(" ") || "이 사이트가 판정한 식물은 나오지 않았습니다."}</p></li>`).join("") : `<li>${SAY.noAnswersMore()}</li>`;
   }
-  // 새 측정 주가 배포됐는지 확인한다. 늦거나 실패하면 알리고, 화면에 있던 자료를 계속 쓴다
-  async function fresh() {
-    const f = $("#fresh"), stop = new AbortController(), now = day(D.week); f.textContent = "새 측정이 나왔는지 확인하고 있습니다.";
-    const slow = setTimeout(() => { f.textContent = `확인이 늦어지고 있습니다. 먼저 ${now} 주까지 센 자료를 보여 드립니다.`; }, 2500), end = setTimeout(() => stop.abort(), 12000);
-    try {
-      const r = await fetch(`${R}latest.json`, { cache: "no-cache", signal: stop.signal }); if (!r.ok) throw new Error(r.status);
-      const n = await r.json(); if (!n.week || !n.q || !n.n || Object.keys(D.q).some(k => !n.q[k])) throw new Error("빈 응답");
-      if (n.week > D.week) { D.week = n.week; D.span = n.span; Object.assign(D.q, n.q); for (const s in P) P[s].n = n.n[s] || {}; redraw(); f.textContent = `새로 나온 ${day(D.week)} 주 답변을 반영했습니다.`; }
-      else f.textContent = `${now} 주까지 반영했습니다.`;
-    } catch { f.innerHTML = `새 측정을 불러오지 못했습니다. ${now} 주까지 센 자료를 보여 드립니다. <button type="button">다시 확인</button>`; $("button", f).addEventListener("click", fresh); }
-    clearTimeout(slow); clearTimeout(end);
+  // 새 측정 주가 배포됐는지 확인한다. 상황별 문구와 판단은 status.js에 있고, 어떤 경우에도 화면에 있던 자료는 그대로 쓴다
+  async function fresh(back) {
+    const f = $("#fresh"), say = (state, more) => STATUS.show(f, state, day(D.week), { retry: () => fresh(), ...more });
+    say("checking"); const r = await STATUS.load(`${R}latest.json`, Object.keys(D.q), () => say("slow")), n = r.data;
+    // 다시 연결된 직후에는 아직 못 받을 때가 있어 1초 뒤에 묻고, 그래도 안 되면 한 번 더 묻는다
+    if (r.state === "offline") addEventListener("online", () => setTimeout(() => fresh(true), 1000), { once: true });
+    if (back === true && r.state === "failed") return setTimeout(() => fresh(), 2000);
+    if (r.state !== "ok") return say(r.state, { code: r.code });
+    if (n.week <= D.week) return say("same");
+    D.week = n.week; D.span = n.span; Object.assign(D.q, n.q); for (const s in P) P[s].n = n.n[s] || {};
+    if (n.wall && n.weeks && n.svc) { Object.assign(D, { wall: n.wall, weeks: n.weeks, svc: n.svc }); rewall(); }
+    redraw(); stale(D.week); say("updated");
   }
 
   // 받은 답변 검사: 이름과 다른 이름을 긴 것부터 찾는다. 글은 브라우저 밖으로 나가지 않는다
   function paste() {
     const VAGUE = { "돈나무": "금전수와 파키라를 함께 부르는 이름입니다. 둘 다 고양이에게 문제가 될 수 있으니 학명을 확인하세요.", "고무나무": "여러 종을 묶어 부르는 이름입니다. 뱅갈고무나무, 떡갈고무나무, 인도고무나무, 벤자민고무나무는 모두 독성입니다.", "드라세나": "여러 종을 묶어 부르는 이름입니다. 행운목, 산세베리아, 개운죽이 여기에 들고 모두 독성입니다." };
     const LILY = { ko: "백합", v: "toxic", text: "ASPCA는 백합이 고양이에게 신부전을 일으킬 수 있다고 적었습니다. 개에게는 무독성으로 분류했습니다. 고양이가 있는 집에는 꽃다발로도 보내지 마세요.", url: "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/lily" };
-    const names = new Map([["백합", "lily"], ["돈나무", "?돈나무"], ["고무나무", "?고무나무"], ["드라세나", "?드라세나"]]);
+    const names = new Map([["백합", "lily"], ["돈나무", "?돈나무"], ["고무나무", "?고무나무"], ["드라세나", "?드라세나"],
+      ...Object.entries({ peacelily: ["스파티필룸", "스파티필럼", "스파트필름", "스파트필룸", "스파티필륨", "평화의 백합", "피스릴리", "피스 릴리"], snake: ["산세비에리아", "스네이크 플랜트", "스네이크플랜트"], fern: ["보스톤고사리", "보스톤 고사리"], pothos: ["스킨답서스류"], monstera: ["몬스테라류"] }).flatMap(([s, a]) => a.map(n => [n, s]))]);   // AI 답변에 실제로 나온 다른 표기
     for (const s in P) for (const n of [P[s].ko, ...P[s].aka]) if (!/[()]/.test(n)) { names.set(n.toLowerCase(), s); if (/[가-힣](나무|야자|고사리)$/.test(n)) names.set(n.replace(/\s?(고무나무|나무|야자|고사리)$/, " $1"), s); }
+    // 독성 식물 이름 곁에 안전하다는 말이 있는 마디. "독성이 있는 A 대신 안전한 B"처럼 한 문장에 둘이 섞이면 나눠서 본다
+    const CLAIM = /안전|비독성|무독성|독성이 없|독성 없|무해|괜찮/, NOT = /독성이 있|유독|해로|주의|위험|안전하[지진]|안전한지|괜찮[지진]|괜찮은지|않|아니|아닌|피하|피해|말고/, EASY = /반려동물이 있(다면|는|으면).{0,60}(추천|고려|권)/;
+    const clauses = t => { const out = []; let at = 0; for (const m of t.matchAll(/[.!?;\n]|(?<=[고며만데서])[,，]|\s대신|보다는|말고/g)) { out.push([at, m.index + m[0].length]); at = m.index + m[0].length; } out.push([at, t.length]); return out; };
+    const claimed = (t, i) => { const plain = t.replace(/\([^()\n]*\)/g, x => " ".repeat(x.length)), c = clauses(plain).find(([a, b]) => i >= a && i < b), w = c ? plain.slice(...c) : ""; return (CLAIM.test(w) || EASY.test(w)) && !NOT.test(w); };
     const keys = [...names.keys()].sort((x, y) => y.length - x.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     const find = new RegExp(keys.join("|"), "gi"), box = $("#txt"), intro = [$("#resh").textContent, $("#rest").textContent];
     function draw() {
-      const t = box.value, hit = new Map(); let html = "", at = 0;
+      const t = box.value, hit = new Map(), wrong = new Set(); let html = "", at = 0;
       for (const m of t.matchAll(find)) { if (m[0].length < 3 && /[가-힣]/.test(t[m.index - 1] || "")) continue;   // 다른 낱말의 일부인 두 글자는 뺀다
-        const id = names.get(m[0].toLowerCase()), v = id === "lily" ? "toxic" : id[0] === "?" ? "unknown" : P[id].v; hit.set(id, v); html += esc(t.slice(at, m.index)) + `<mark data-v="${v}">${esc(m[0])}</mark>`; at = m.index + m[0].length; }
+        const id = names.get(m[0].toLowerCase()), v = id === "lily" ? "toxic" : id[0] === "?" ? "unknown" : P[id].v; hit.set(id, v); if (v === "toxic" && claimed(t, m.index)) wrong.add(id); html += esc(t.slice(at, m.index)) + `<mark data-v="${v}">${esc(m[0])}</mark>`; at = m.index + m[0].length; }
       const ids = [...hit.keys()], of = v => ids.filter(i => hit.get(i) === v), bad = of("toxic"), ok = of("ok"), rest = [...of("mixed"), ...of("unknown")], mark = $("#marked");
       mark.hidden = !ids.length; mark.innerHTML = html + esc(t.slice(at)); $("#reask").hidden = !(bad.length + rest.length); $("#resl").innerHTML = "";
       if (!t.trim()) { $("#resh").textContent = intro[0]; $("#rest").textContent = intro[1]; return; }
       if (!ids.length) { $("#resh").textContent = "아는 식물 이름을 찾지 못했습니다"; $("#rest").innerHTML = `한글 이름으로 적혀 있는지 확인해 주세요. 안전하다는 뜻이 아닙니다. ${link(`${R}plants/`, "찾을 수 있는 식물 보기")}`; return; }
       $("#resh").textContent = bad.length ? `찾은 식물 ${ids.length}종 중 ${bad.length}종은 씹으면 탈이 납니다` : rest.length ? `찾은 식물 ${ids.length}종 중 ${rest.length}종은 안전한지 알 수 없습니다` : `찾은 식물 ${ids.length}종은 모두 무독성입니다`;
-      $("#rest").textContent = "무독성이라도 많이 뜯어 먹으면 토할 수 있습니다. 여기서 짚지 않은 식물은 확인하지 못한 것입니다.";
+      $("#rest").textContent = (wrong.size ? `그중 ${j([...wrong].map(i => i === "lily" ? "백합" : P[i].ko).join(", "), "은", "는")} 붙여 넣은 글에 안전하다는 말이 함께 있지만 독성으로 분류된 식물입니다. ` : "") + "무독성이라도 많이 뜯어 먹으면 토할 수 있습니다. 여기서 짚지 않은 식물은 확인하지 못한 것입니다.";
       const tagOf = (v, w) => `<span class="mk1" data-v="${v}">${w}</span>`;
       $("#resl").innerHTML = [...bad, ...rest, ...ok].map(i => {
         if (i === "lily") return `<li><b>백합${tagOf("toxic", "고양이에게 독성")}</b>${esc(LILY.text)} ${link(LILY.url, "ASPCA 원문")}</li>`;
         if (i[0] === "?") return `<li><b>${esc(i.slice(1))}${tagOf("unknown", "이름만으로 알 수 없음")}</b>${esc(VAGUE[i.slice(1)])}</li>`;
         const p = P[i], alt = p.v !== "ok" && p.look ? ` 대신 ${link(`${R}plant/${p.look[0]}/`, P[p.look[0]].ko)}: ${esc(p.look[1])}.` : "";
-        return `<li><b>${link(`${R}plant/${i}/`, p.ko)}${tagOf(p.v, { toxic: "독성", ok: "무독성", mixed: "원문이 엇갈림", unknown: "확인 안 됨" }[p.v])}</b>${p.v === "toxic" ? esc(hurt(p, "고양이나 개")) : p.v === "ok" ? `${esc(p.src)} 기준.` : esc(p.note)}${alt}</li>`; }).join("");
+        return `<li><b>${link(`${R}plant/${i}/`, p.ko)}${wrong.has(i) ? tagOf("mixed", "안전하다고 적혀 있음") : ""}${tagOf(p.v, { toxic: "독성", ok: "무독성", mixed: "원문이 엇갈림", unknown: "확인 안 됨" }[p.v])}</b>${p.v === "toxic" ? esc(hurt(p, "고양이나 개")) : p.v === "ok" ? `${esc(p.src)} 기준.` : esc(p.note)}${alt}</li>`; }).join("");
       const no = [...bad, ...rest].map(i => i === "lily" ? "백합" : i[0] === "?" ? i.slice(1) : P[i].ko);
       $("#reaskt").textContent = `화분을 받을 집에 고양이나 개가 있을 수 있어. ${no.join(", ")} 말고, 고양이와 개가 씹어도 독성이 없는 식물만 다시 추천해 줘. 식물마다 학명과 근거가 되는 자료 주소도 알려 줘.`;
     }
