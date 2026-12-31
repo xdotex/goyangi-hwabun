@@ -3,7 +3,7 @@
 선물할 화분을 고르기 직전에, 받는 집 고양이나 개가 씹어도 되는지 확인하는 웹입니다.
 
 웹: https://xdotex.github.io/goyangi-hwabun/  
-시연 영상(59초): https://youtu.be/EbGdswkEJps
+시연 영상(90초): https://youtu.be/5BcuxoDVcfw
 
 ![첫 장면: 답변 72개가 화분 72개. 고양이가 되어 세 개를 씹었고 세 개가 붉게 바뀌었다](readme/scene.png)
 
