@@ -50,4 +50,9 @@ for f in (DOC / "index.html", DOC / "answers/index.html"): need(f"답변 {len(CL
 S = (DOC / "status.js").read_text(); need(all(re.search(rf"\b{x}: ", S) for x in ("checking", "slow", "timeout", "offline", "failed", "empty", "noAnswers")), "상황 안내 문구")
 for u in json.loads(re.search(r"const CORE = (\[.*?\]);", (DOC / "sw.js").read_text())[1]): q = DOC / u.split("?")[0]; need(q.is_file() or (q / "index.html").is_file(), f"미리 받을 파일 없음 {u}")
 need("__VER__" not in (DOC / "sw.js").read_text(), "sw.js 판 번호"); need(all((DOC / f"og/wall-{k}.jpg").exists() for k in ("gift", "living")), "보낼 그림")
+# 8. 우리 집 화분: 최근 두 주의 숫자를 답변에서 다시 센다. 첫 장면의 숫자 옆에는 GenRank 질문 쪽이 연결되어 있다
+W2 = D["weeks"][-2:]; O = L["home"]; need(O["week"] == W2[0] and O["of"] == [sum(c[0] == w for q in D["questions"] for c in q["cells"]) for w in W2], "우리 집 화분: 두 주의 답변 수")
+for s, p in D["plants"].items(): need(O["n"][s] == [sum(c["weeks"][i] for c in p["q"].values()) for i in (-2, -1)] and max(O["n"][s]) <= max(O["of"]), f"우리 집 화분: 권한 답변 수 {s}")
+need({s: len(v) for s, v in O["safe"].items()} == {s: sum(s in c[3] for c in D["claims"]["toxic"]) for c0 in D["claims"]["toxic"] for s in c0[3]}, "우리 집 화분: 괜찮다고 잘못 말한 답변 수")
+need(f'id="wsub"><a href="https://www.genrank.com/ko-kr/q/{Q["gift"]["slug"]}"' in HOME, "첫 장면의 GenRank 질문 쪽 링크"); need(HOME.index('id="home"') < HOME.index('id="wall"'), "우리 집 화분이 첫 화면 위쪽에 있어야 함")
 print("쪽", len(titles), "| 식물", len(PLANTS), "| 문제", len(bad)); print("\n".join(bad[:40])); sys.exit(bool(bad))
