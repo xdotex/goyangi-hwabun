@@ -53,7 +53,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 /* 첫 장면: 답변 하나가 화분 하나 */
 .bar{background:var(--satin)}.bar .top{padding-block:8px}
 .net{margin:0;background:var(--ink);color:#fff;padding:10px 20px;font-size:16px;line-height:1.5;text-align:center}.net:empty{display:none}
-.wall .lead{padding-block:26px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 30px;align-items:end}.wall h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.01em;grid-column:1/-1}.wall .lead p{font-size:17px}.wall .pick{margin:0}
+.wall .lead{padding-block:26px 20px;display:grid;gap:6px}.wall h1{font-size:clamp(28px,4vw,48px);letter-spacing:-.01em}.wall .lead p{font-size:17px}.wall .pick{margin-top:18px}
 .yardbox{position:relative}.yard{display:grid;grid-template-columns:repeat(var(--c,18),minmax(0,1fr))}
 .yard button{position:relative;height:var(--h,74px);border:0;border-radius:0;padding:5px 0 0;background:var(--mint);color:var(--ink);transition:background-color .3s;overflow:hidden}
 .yard img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;transition:transform .25s}
@@ -68,7 +68,20 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .floor h2{font-size:clamp(25px,3.1vw,36px)}#wtxt{margin-top:8px;max-width:36em}.sitter{height:230px;width:auto;align-self:start}.tell{position:relative}#wcount{position:absolute;top:0;left:0;font-family:var(--song);font-size:clamp(32px,5vw,56px);line-height:1.2;visibility:hidden}.run #wcount{visibility:visible}
 .which{margin-top:18px;max-width:44em;min-height:54px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.which .chip{border:1.5px solid var(--on)}
 .note{font-size:15px;line-height:1.6;margin-top:10px}.bowkey{white-space:nowrap;margin-right:10px}.bowkey img{display:inline;vertical-align:-2px;margin-right:6px}
-.pre .wall,.wall.run{--ground:var(--mint);--on:var(--ink)}.pre .yard .hit{background:var(--mint)}.pre .yard .hit img{-webkit-mask:none;mask:none;transform:none}.pre #wtell,.run #wtell,.pre .sitter,.run .sitter{visibility:hidden}
+.pre .wall,.wall.run,.wall.play{--ground:var(--mint);--on:var(--ink)}.pre .yard .hit{background:var(--mint)}.pre .yard .hit img{-webkit-mask:none;mask:none;transform:none}.pre #wtell,.run #wtell,.pre .sitter,.run .sitter{visibility:hidden}
+/* 방문자가 고양이가 되어 씹는 동안. 리본과 답은 가린다 */
+.pre .wall .pick,.play .pick,.play .sitter{display:none}.pre .yard .left,.play .yard .left{background:var(--mint)}.play .yard .found{background:var(--satin)}.pre .yard .said:after,.play .yard .said:after,.play .bowkey{display:none}.play .yard button[data-on]:before{border-color:var(--ink)}
+.play .btns a.btn{background:transparent;color:inherit;border-color:currentColor;font-weight:400}.play #wtell{min-height:142px}.play #wtxt b{display:inline-block;margin-top:4px}#wsub a{display:inline-block;padding-block:3px}#wtxt a{white-space:nowrap}
+.play .walker{left:0;top:0;bottom:auto;height:calc(var(--h,74px)*1.75);transition:translate .36s cubic-bezier(.4,.1,.3,1)}.play .yard .hit img{animation:chew .4s}
+@keyframes chew{30%{transform:rotate(9deg)}60%{transform:rotate(-12deg)}}
+@media(hover:hover){.play .yard button:not(.hit):hover img{transform:rotate(-4deg) scale(1.05)}}
+/* 우리 집 화분: 접으면 한 줄, 펴면 화분마다 한 줄 */
+.mine{background:var(--satin);color:var(--ink);border-top:1px solid var(--line)}.mine summary{cursor:pointer;list-style:none}.mine summary::-webkit-details-marker{display:none}.mine summary .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;padding-block:9px;position:relative;padding-right:84px}.mine summary b{font-family:var(--song);font-weight:400;font-size:20px}.mine summary .wrap:after{content:"적기";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-weight:700;text-decoration:underline;text-underline-offset:4px}.mine[open] summary .wrap:after{content:"접기"}.mine summary:focus-visible{outline-offset:-3px}
+#homet{font-size:16px;color:var(--soft)}.minein{padding-block:2px 24px}.minein .pick{margin-top:16px}.minein .small{margin-top:12px;max-width:46em}
+#homel li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line)}#homel:not(:empty){margin-top:10px;border-bottom:1px solid var(--line)}#homel .im{background:var(--ground);height:78px;padding:6px 4px 4px}#homel .im img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}#homel p{font-size:16px;line-height:1.6}#homel .nm{font-size:18px;font-weight:700}#homel .nm a{text-decoration:none}.plain .mine{margin-top:24px}.nm .moved{background:var(--ink);color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:0 18px}.acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.own{display:flex;flex-wrap:wrap;gap:8px}.own button{min-height:44px;padding:7px 14px;background:transparent;border:1.5px solid var(--ink)}.own button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.ownmore{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:12px}.ownmore select{min-height:48px;padding:8px 10px;border:1.5px solid var(--ink);border-radius:0;background:#fff;flex:1 1 120px;min-width:0;max-width:240px}.ownmore .btn{border-color:var(--ink)}
 /* 같은 AI의 두 답변 */
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px}.vs figure{margin:0;padding:20px 22px;background:#eef3f0;display:flex;flex-direction:column;gap:12px}.vs figcaption{font-size:16px;color:var(--soft)}.vs blockquote{margin:0;font-family:var(--song);font-size:22px;line-height:1.5}.vs figure p{display:flex;flex-wrap:wrap;gap:6px}
 .wrong p{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.wrong .chip{text-decoration:none}
@@ -112,7 +125,6 @@ dl{margin:22px 0 0;display:grid;grid-template-columns:7.5em minmax(0,1fr);border
 .f select,.f input[type=text],.f input[type=time],.f input[type=number]{width:100%;max-width:420px;padding:11px 12px;border:1.5px solid var(--ink);background:#fff;border-radius:0;font-size:17px}
 .out{background:var(--ink);color:#fff;padding:26px;align-self:start;position:sticky;top:18px}.out pre{font:inherit;white-space:pre-wrap;margin:0}.out .btn{background:#fff;color:var(--ink);border-color:#fff}.out .btn.line{background:transparent;color:#fff}
 canvas{width:100%;max-width:420px;height:auto;display:block;box-shadow:0 0 0 1px var(--line)}
-.home{margin-top:26px;padding:18px 20px;background:#eef3f0}.home ul{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:6px}
 footer{margin-top:96px;padding:34px 0 60px;background:#eef3f0;font-size:15px;line-height:1.75}footer p+p{margin-top:12px}footer p{max-width:62em}
 .old{background:#fff3c4;color:var(--ink);padding:10px 0;font-size:15px}
 .phead{padding:44px 0 48px}.phead h1{font-size:clamp(36px,5.6vw,60px)}.phead p{margin-top:14px;max-width:34em}
@@ -127,10 +139,11 @@ footer{margin-top:96px;padding:34px 0 60px;background:#eef3f0;font-size:15px;lin
  .pots li>div{display:block}.pots em{display:block}
  table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:12px 0}td{border:0;padding:2px 0}tbody th{display:block;border:0;padding:0;font-weight:700}
  .names{columns:2;column-gap:18px;font-size:16px}.list{columns:2;column-gap:18px}.list li{gap:6px;font-size:16px}
- .wall{--c:12;--h:62px}.wall .lead{grid-template-columns:1fr;padding-block:16px 14px;gap:4px}.wall .lead p{font-size:16px;line-height:1.55}.wall .pick{margin-top:8px}.floor .wrap{padding-block:16px 0;gap:0 10px;position:relative}.tell{grid-column:1/-1;padding-bottom:24px}.sitter{position:absolute;right:14px;top:10px;height:118px}#wtell{padding-right:100px;min-height:120px}.floor h2{font-size:23px}#wtxt{font-size:16px;line-height:1.6}.vs{grid-template-columns:1fr}
+ .wall{--c:12;--h:62px}.wall .lead{padding-block:16px 12px;gap:4px}.wall .lead p{font-size:16px;line-height:1.55}.wall .pick{margin-top:12px}.play .floor .wrap{padding-top:12px}.floor .wrap{padding-block:16px 0;gap:0 10px;position:relative}.tell{grid-column:1/-1;padding-bottom:24px}.sitter{position:absolute;right:14px;top:10px;height:118px}#wtell{padding-right:100px;min-height:120px}.floor h2{font-size:23px}#wtxt{font-size:16px;line-height:1.6}.vs{grid-template-columns:1fr}
+ .play #wtell{padding-right:0;min-height:168px}.mine summary .wrap{padding-block:8px;padding-right:74px}.mine summary b{font-size:18px}#homet{font-size:15px;line-height:1.5}.plain .minein{padding-inline:14px}.plain .mine summary .wrap{padding-left:14px}
  dl{grid-template-columns:6em minmax(0,1fr)}.top nav{gap:14px;font-size:15px}
 }
 @media(max-width:560px){.wall{--c:9;--h:39px}.yard button{padding-top:3px}.yard .said:after{left:1px;top:2px;width:52%}.btns .btn{padding-inline:14px}}
-@media(max-width:360px){.top nav{gap:9px;font-size:14px;justify-content:space-between;width:100%}.wrap{padding-inline:16px}.ask>*{margin-inline:16px}.wall{--h:37px}.wall h1{font-size:26px}.shelf p{white-space:normal}.seg span{padding-inline:11px}.floor h2{font-size:20px}#wtell{padding-right:88px}.wall .seg span{font-size:15px;padding-inline:10px}.sitter{right:8px;height:104px}.list{columns:1}}
+@media(max-width:360px){.top nav{gap:9px;font-size:14px;justify-content:space-between;width:100%}.wrap{padding-inline:16px}.ask>*{margin-inline:16px}.wall{--h:37px}.wall h1{font-size:26px}.shelf p{white-space:normal}.seg span{padding-inline:11px}.floor h2{font-size:20px}.wall:not(.play) #wtell{padding-right:88px}.wall .seg span{font-size:15px;padding-inline:10px}.sitter{right:8px;height:104px}.list{columns:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{body *{visibility:hidden}canvas,canvas *{visibility:visible}canvas{position:fixed;left:0;top:0;width:90mm!important;box-shadow:none}}
